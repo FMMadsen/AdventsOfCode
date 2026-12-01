@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 namespace AdventOfCode2022UnitTests
 {
-    [Ignore("Solution not yet implemented")]
+    [Ignore("Solution failed to implement")]
     [TestFixture]
     public class Day13Tests
     {
