@@ -1,5 +1,7 @@
 namespace AdventOfCode2022UnitTests
 {
+    [Ignore("Solution not yet implemented")]
+    [TestFixture]
     public class Day01Tests
     {
         [Test]

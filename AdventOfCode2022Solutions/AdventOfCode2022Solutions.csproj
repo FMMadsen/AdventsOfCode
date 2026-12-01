@@ -1,22 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="Day2\**" />
-    <Compile Remove="Day3\**" />
-    <Compile Remove="NewFolder1\**" />
-    <EmbeddedResource Remove="Day2\**" />
-    <EmbeddedResource Remove="Day3\**" />
-    <EmbeddedResource Remove="NewFolder1\**" />
-    <None Remove="Day2\**" />
-    <None Remove="Day3\**" />
-    <None Remove="NewFolder1\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
