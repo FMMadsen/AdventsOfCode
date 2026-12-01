@@ -2,10 +2,10 @@
 
 namespace AdventOfCode2022Solutions.Day08
 {
+    [Puzzle(2022, 8)]
     internal class Solutionstring : IAOCSolution
     {
-        public string PuzzleName => "Day 7: No Space Left On Device";
-        public bool DoPrintOut => false;
+        public string PuzzleName => "Day 8: Treetop Tree House";
 
         public string SolvePart1(string[] datasetLines)
         {
