@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 namespace AdventOfCode2026UnitTests
 {
-    [Ignore("Not implemented yet")]
+    [Ignore("Solution not yet implemented")]
     [TestFixture]
     public class Day01Tests
     {
@@ -17,7 +17,7 @@ namespace AdventOfCode2026UnitTests
             var result = solution.SolvePart1(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("186276"));
         }
 
         [Test]
