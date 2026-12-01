@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- .targets, not .props: IsTestProject is set by Microsoft.NET.Test.Sdk's NuGet props, which import after Directory.Build.props. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+</Project>
