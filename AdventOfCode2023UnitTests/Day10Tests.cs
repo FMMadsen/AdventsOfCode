@@ -1,9 +1,7 @@
-using NUnit.Framework;
 using NUnit.Framework.Internal;
 
 namespace AdventOfCode2023UnitTests
 {
-    [Ignore("Solution not yet implemented")]
     [TestFixture]
     public class Day10Tests
     {
@@ -45,6 +43,11 @@ namespace AdventOfCode2023UnitTests
             //act
             var result = solution.SolvePart2(dataset);
 
+            //print
+            //var resultData = solution.ResultData;
+            //if (resultData != null)
+            //    TestDataWriter.ReadDataSet(resultData, $"Day10Part2_{DateTime.Now.ToString("yyMMdd-HHmmss")}_example1.txt");
+
             //assert
             Assert.That(result, Is.EqualTo("4"));
         }
@@ -58,6 +61,11 @@ namespace AdventOfCode2023UnitTests
 
             //act
             var result = solution.SolvePart2(dataset);
+
+            //print
+            //var resultData = solution.ResultData;
+            //if (resultData != null)
+            //    TestDataWriter.ReadDataSet(resultData, $"Day10Part2_{DateTime.Now.ToString("yyMMdd-HHmmss")}_example2.txt");
 
             //assert
             Assert.That(result, Is.EqualTo("4"));
@@ -73,6 +81,11 @@ namespace AdventOfCode2023UnitTests
             //act
             var result = solution.SolvePart2(dataset);
 
+            //print
+            //var resultData = solution.ResultData;
+            //if (resultData != null)
+            //    TestDataWriter.ReadDataSet(resultData, $"Day10Part2_{DateTime.Now.ToString("yyMMdd-HHmmss")}_example3.txt");
+
             //assert
             Assert.That(result, Is.EqualTo("8"));
         }
@@ -87,6 +100,11 @@ namespace AdventOfCode2023UnitTests
             //act
             var result = solution.SolvePart2(dataset);
 
+            //print
+            //var resultData = solution.ResultData;
+            //if (resultData != null)
+            //    TestDataWriter.ReadDataSet(resultData, $"Day10Part2_{DateTime.Now.ToString("yyMMdd-HHmmss")}_example4.txt");
+
             //assert
             Assert.That(result, Is.EqualTo("10"));
         }
@@ -100,6 +118,11 @@ namespace AdventOfCode2023UnitTests
 
             //act
             var result = solution.SolvePart2(dataset);
+
+            //print
+            //var resultData = solution.ResultData;
+            //if(resultData != null )
+            //    TestDataWriter.ReadDataSet(resultData, $"Day10Part2_{DateTime.Now.ToString("yyMMdd-HHmmss")}_example5.txt");
 
             //assert
             Assert.That(result, Is.EqualTo("2"));

@@ -1,8 +1,6 @@
-using NUnit.Framework;
-
 namespace AdventOfCode2023UnitTests
 {
-    [Ignore("Solution not yet implemented")]
+    [Ignore("Not implemented yet")]
     [TestFixture]
     public class Day21Tests
     {
@@ -12,14 +10,12 @@ namespace AdventOfCode2023UnitTests
             //Prepare
             var dataset = TestDataReader.ReadDataSet("TestDataSetDay21.txt");
             var solution = new AdventOfCode2023Solutions.Day21.Solution();
-            var stepsGoal = 6;
-            var expectedGardenPlotReached = 16;
 
             //act
-            var result = solution.SolvePart1(dataset, stepsGoal);
+            var result = solution.SolvePart1(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo($"{expectedGardenPlotReached}"));
+            Assert.That(result, Is.EqualTo(""));
         }
 
         [Test]

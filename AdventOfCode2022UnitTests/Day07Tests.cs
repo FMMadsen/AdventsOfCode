@@ -1,5 +1,3 @@
-using NUnit.Framework;
-
 namespace AdventOfCode2022UnitTests
 {
     [TestFixture]
