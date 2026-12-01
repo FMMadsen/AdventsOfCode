@@ -1,6 +1,6 @@
 namespace AdventOfCode2023UnitTests
 {
-    [Ignore("Not implemented yet")]
+    [Ignore("Solution not yet implemented")]
     [TestFixture]
     public class Day24Tests
     {
@@ -15,7 +15,7 @@ namespace AdventOfCode2023UnitTests
             var result = solution.SolvePart1(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("2"));
         }
 
         [Test]

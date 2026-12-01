@@ -9,7 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="TestDataSets\" />
+	  <Folder Include="TestDataSets\" />
+	  <Folder Include="OutputData\" />
   </ItemGroup>
 
   <ItemGroup>

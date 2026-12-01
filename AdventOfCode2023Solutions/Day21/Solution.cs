@@ -7,7 +7,8 @@ namespace AdventOfCode2023Solutions.Day21
     {
         public string PuzzleName => "Day 21: Step Counter";
 
-        public string SolvePart1(string[] datasetLines)
+        public string SolvePart1(string[] datasetLines) => SolvePart1(datasetLines, 64);
+        public string SolvePart1(string[] datasetLines, int stepsGoal)
         {
             return "To be implemented";
         }

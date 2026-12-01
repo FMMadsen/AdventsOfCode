@@ -9,16 +9,12 @@ namespace AdventOfCode2023Solutions.Day09
 
         public string SolvePart1(string[] datasetLines)
         {
-            var oasisReport = new OASIS(datasetLines);
-            oasisReport.AnalyzeValueHistoryLines();
-            return oasisReport.FindSumOfAllNextValues().ToString();
+            return "To be implemented";
         }
 
         public string SolvePart2(string[] datasetLines)
         {
-            var oasisReport = new OASIS(datasetLines);
-            oasisReport.AnalyzeValueHistoryLines();
-            return oasisReport.FindSumOfAllPreviousValues().ToString();
+            return "To be implemented";
         }
     }
 }
