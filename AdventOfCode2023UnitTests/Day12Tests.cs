@@ -1,4 +1,5 @@
 using AdventOfCode2023Solutions.Day12;
+using System.Linq;
 
 namespace AdventOfCode2023UnitTests
 {

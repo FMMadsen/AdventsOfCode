@@ -1,5 +1,3 @@
-using Common;
-
 namespace AdventOfCode2023Solutions.Day06
 {
     [Puzzle(2023, 6)]
@@ -9,12 +7,17 @@ namespace AdventOfCode2023Solutions.Day06
 
         public string SolvePart1(string[] datasetLines)
         {
-            return "To be implemented";
+            var boatRaceList = new BoatRacesList();
+            boatRaceList.LoadRaceListPart1(datasetLines);
+            var winMargin = boatRaceList.CalculateWinMarginPart1();
+            return winMargin.ToString();
         }
 
         public string SolvePart2(string[] datasetLines)
         {
-            return "To be implemented";
+            var boatRaceList = new BoatRacesList();
+            var winSolutions = boatRaceList.CalculateWinSolutionsForSingleRacePart2(datasetLines);
+            return winSolutions.ToString();
         }
     }
 }

@@ -9,11 +9,13 @@ namespace AdventOfCode2023UnitTests
         public void Create_Map3x3_startIn0c0()
         {
             //Prepare
-            var dataset = new List<DigInstruction>();
-            dataset.Add(new DigInstruction("R 3 (#70c710)"));
-            dataset.Add(new DigInstruction("D 3 (#70c710)"));
-            dataset.Add(new DigInstruction("L 3 (#70c710)"));
-            dataset.Add(new DigInstruction("U 3 (#70c710)"));
+            var dataset = new List<DigInstruction>
+            {
+                new("R 3 (#70c710)"),
+                new("D 3 (#70c710)"),
+                new("L 3 (#70c710)"),
+                new("U 3 (#70c710)")
+            };
 
             //act
             var map = Solution.CreateEmptyMap(dataset.ToArray(), out Position startPosition);
@@ -34,13 +36,15 @@ namespace AdventOfCode2023UnitTests
         public void Create_Map3x3_startInCenter()
         {
             //Prepare
-            var dataset = new List<DigInstruction>();
-            dataset.Add(new DigInstruction("R 1 (#70c710)"));
-            dataset.Add(new DigInstruction("D 1 (#70c710)"));
-            dataset.Add(new DigInstruction("L 2 (#70c710)"));
-            dataset.Add(new DigInstruction("U 2 (#70c710)"));
-            dataset.Add(new DigInstruction("R 1 (#70c710)"));
-            dataset.Add(new DigInstruction("D 1 (#70c710)"));
+            var dataset = new List<DigInstruction>
+            {
+                new("R 1 (#70c710)"),
+                new("D 1 (#70c710)"),
+                new("L 2 (#70c710)"),
+                new("U 2 (#70c710)"),
+                new("R 1 (#70c710)"),
+                new("D 1 (#70c710)")
+            };
 
             //act
             var map = Solution.CreateEmptyMap(dataset.ToArray(), out Position startPosition);
@@ -61,13 +65,15 @@ namespace AdventOfCode2023UnitTests
         public void Create_Map2x3_startInLowerRight()
         {
             //Prepare
-            var dataset = new List<DigInstruction>();
-            dataset.Add(new DigInstruction("L 3 (#70c710)"));
-            dataset.Add(new DigInstruction("U 1 (#70c710)"));
-            dataset.Add(new DigInstruction("R 2 (#70c710)"));
-            dataset.Add(new DigInstruction("U 1 (#70c710)"));
-            dataset.Add(new DigInstruction("R 1 (#70c710)"));
-            dataset.Add(new DigInstruction("D 2 (#70c710)"));
+            var dataset = new List<DigInstruction>
+            {
+                new("L 3 (#70c710)"),
+                new("U 1 (#70c710)"),
+                new("R 2 (#70c710)"),
+                new("U 1 (#70c710)"),
+                new("R 1 (#70c710)"),
+                new("D 2 (#70c710)")
+            };
 
             //act
             var map = Solution.CreateEmptyMap(dataset.ToArray(), out Position startPosition);
