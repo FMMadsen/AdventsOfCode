@@ -1,4 +1,8 @@
-﻿namespace AdventOfCode2024Solutions.Day12
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventOfCode2024Solutions.Day12
 {
     public class GardenPlotRegion
     {

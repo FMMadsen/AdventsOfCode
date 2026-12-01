@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2025Solutions.Day09
+﻿using System;
+
+namespace AdventOfCode2025Solutions.Day09
 {
     internal class TileRow
     {

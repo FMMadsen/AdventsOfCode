@@ -1,6 +1,8 @@
 ﻿using AdventOfCode2024Solutions.Day16.SolutionB;
 using AdventOfCode2024Solutions.Day16.SolutionB.Tiles;
 using Common;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using ToolsFramework;
 using ToolsFramework.Map;

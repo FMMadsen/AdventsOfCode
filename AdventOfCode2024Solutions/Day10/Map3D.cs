@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2024Solutions.Day10
+﻿using System.Collections.Generic;
+
+namespace AdventOfCode2024Solutions.Day10
 {
     public class Map3D
     {

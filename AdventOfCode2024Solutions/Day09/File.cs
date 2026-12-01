@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2024Solutions.Day09
+﻿using System;
+
+namespace AdventOfCode2024Solutions.Day09
 {
     public class File : DiskBlock
     {

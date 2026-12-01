@@ -1,4 +1,6 @@
-﻿namespace ToolsFramework.Geometry
+﻿using System;
+
+namespace ToolsFramework.Geometry
 {
     public class Coordinate
     {

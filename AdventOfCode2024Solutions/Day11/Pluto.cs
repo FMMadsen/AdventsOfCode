@@ -1,4 +1,8 @@
-﻿namespace AdventOfCode2024Solutions.Day11
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventOfCode2024Solutions.Day11
 {
     public class Pluto
     {

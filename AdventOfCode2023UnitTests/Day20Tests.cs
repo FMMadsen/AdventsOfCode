@@ -1,8 +1,9 @@
+using NUnit.Framework;
+
 namespace AdventOfCode2023UnitTests
 {
     [Ignore("Solution not yet implemented")]
     [TestFixture]
-    [Ignore("Challenge not yet started implement")]
     public class Day20Tests
     {
         [Test]

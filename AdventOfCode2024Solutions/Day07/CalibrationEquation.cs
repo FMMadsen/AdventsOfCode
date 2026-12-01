@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2024Solutions.Day07
+﻿using System.Linq;
+
+namespace AdventOfCode2024Solutions.Day07
 {
     public class CalibrationEquation
     {

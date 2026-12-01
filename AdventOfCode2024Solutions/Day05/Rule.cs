@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2024Solutions.Day05
+﻿using System.Collections.Generic;
+
+namespace AdventOfCode2024Solutions.Day05
 {
     public class Rule
     {

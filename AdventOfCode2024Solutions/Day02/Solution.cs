@@ -1,4 +1,6 @@
 using Common;
+using System;
+using System.Linq;
 
 namespace AdventOfCode2024Solutions.Day02
 {

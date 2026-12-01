@@ -1,4 +1,6 @@
-﻿using ToolsFramework.Map;
+﻿using System;
+using System.Linq;
+using ToolsFramework.Map;
 
 namespace AdventOfCode2025Solutions.Day07
 {

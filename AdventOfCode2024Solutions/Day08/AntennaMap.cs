@@ -1,4 +1,5 @@
-﻿using ToolsFramework;
+﻿using System.Collections.Generic;
+using ToolsFramework;
 using ToolsFramework.Geometry;
 
 namespace AdventOfCode2024Solutions.Day08

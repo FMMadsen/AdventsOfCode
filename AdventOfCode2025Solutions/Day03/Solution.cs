@@ -1,4 +1,6 @@
 ﻿using Common;
+using System;
+using System.Linq;
 using ToolsFramework;
 
 namespace AdventOfCode2025Solutions.Day03

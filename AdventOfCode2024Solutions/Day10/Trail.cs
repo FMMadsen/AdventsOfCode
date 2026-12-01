@@ -1,4 +1,8 @@
-﻿namespace AdventOfCode2024Solutions.Day10
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventOfCode2024Solutions.Day10
 {
     public class Trail(MapPoint head, Map3D map)
     {

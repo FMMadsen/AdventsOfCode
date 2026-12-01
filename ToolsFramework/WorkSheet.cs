@@ -1,4 +1,7 @@
-﻿namespace ToolsFramework
+﻿using System;
+using System.Linq;
+
+namespace ToolsFramework
 {
     public sealed class WorkSheet
     {

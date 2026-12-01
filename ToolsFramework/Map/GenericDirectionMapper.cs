@@ -1,4 +1,6 @@
-﻿namespace ToolsFramework.Map
+﻿using System;
+
+namespace ToolsFramework.Map
 {
     public static class GenericDirectionMapper
     {

@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using NUnit.Framework.Internal;
 
 namespace AdventOfCode2023UnitTests

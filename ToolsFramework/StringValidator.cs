@@ -1,4 +1,6 @@
-﻿namespace ToolsFramework
+﻿using System.Linq;
+
+namespace ToolsFramework
 {
     public static class StringValidator
     {

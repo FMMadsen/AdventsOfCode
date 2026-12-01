@@ -1,4 +1,6 @@
 using AdventOfCode2024Solutions.Day10;
+using NUnit.Framework;
+using System.Linq;
 
 namespace AdventOfCode2024UnitTests
 {

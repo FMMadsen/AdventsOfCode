@@ -1,3 +1,5 @@
+using NUnit.Framework;
+
 namespace AdventOfCode2024UnitTests
 {
     [Ignore("Solution not yet implemented")]

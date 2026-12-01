@@ -1,4 +1,6 @@
-﻿namespace ToolsFramework
+﻿using System;
+
+namespace ToolsFramework
 {
     public class Dialer
     {

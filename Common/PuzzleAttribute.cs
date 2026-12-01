@@ -1,3 +1,5 @@
+using System;
+
 namespace Common
 {
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]

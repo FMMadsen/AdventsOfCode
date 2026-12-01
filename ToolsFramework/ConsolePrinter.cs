@@ -1,4 +1,8 @@
-﻿namespace ToolsFramework
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ToolsFramework
 {
     public static class ConsolePrinter
     {

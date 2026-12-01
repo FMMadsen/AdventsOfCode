@@ -1,4 +1,8 @@
-﻿namespace AdventOfCode2024Solutions.Day05
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventOfCode2024Solutions.Day05
 {
     public class Manual
     {

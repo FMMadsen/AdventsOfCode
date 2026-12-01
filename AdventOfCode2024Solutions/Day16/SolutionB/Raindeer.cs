@@ -1,4 +1,5 @@
 ﻿using AdventOfCode2024Solutions.Day16.SolutionB.Tiles;
+using System.Collections.Generic;
 using ToolsFramework.Map;
 
 namespace AdventOfCode2024Solutions.Day16.SolutionB

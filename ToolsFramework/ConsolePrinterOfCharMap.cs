@@ -1,4 +1,7 @@
-﻿namespace ToolsFramework
+﻿using System;
+using System.Collections.Generic;
+
+namespace ToolsFramework
 {
     public static class ConsolePrinterOfCharMap
     {

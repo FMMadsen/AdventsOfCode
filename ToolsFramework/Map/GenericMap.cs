@@ -1,4 +1,7 @@
-﻿namespace ToolsFramework.Map
+﻿using System;
+using System.Collections.Generic;
+
+namespace ToolsFramework.Map
 {
     public class GenericMap
     {
