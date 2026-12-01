@@ -1,5 +1,6 @@
 namespace AdventOfCode2023UnitTests
 {
+    [TestFixture]
     public class Day06Tests
     {
         [Test]

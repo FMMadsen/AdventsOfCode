@@ -2,6 +2,7 @@ using NUnit.Framework.Internal;
 
 namespace AdventOfCode2023UnitTests
 {
+    [TestFixture]
     public class Day10Tests
     {
         [Test]

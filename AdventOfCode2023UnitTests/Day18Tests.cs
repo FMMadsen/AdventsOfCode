@@ -2,6 +2,7 @@ using AdventOfCode2023Solutions.Day18;
 
 namespace AdventOfCode2023UnitTests
 {
+    [TestFixture]
     public class Day18Tests
     {
         [Test]
