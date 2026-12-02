@@ -10,6 +10,8 @@
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Solutions'))">
     <Using Include="Common" />
     <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
