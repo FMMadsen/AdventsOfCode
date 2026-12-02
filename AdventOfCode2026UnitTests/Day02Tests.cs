@@ -1,6 +1,5 @@
 namespace AdventOfCode2026UnitTests
 {
-    [Ignore("Solution not yet implemented")]
     [TestFixture]
     public class Day02Tests
     {
@@ -13,7 +12,6 @@ namespace AdventOfCode2026UnitTests
         {
             //Prepare
             string[] dataset = [input];
-            //var dataset = TestDataReader.ReadDataSet("TestDataSetDay02.txt");
             var solution = new AdventOfCode2026Solutions.Day02.Solution();
 
             //act
@@ -24,17 +22,21 @@ namespace AdventOfCode2026UnitTests
         }
 
         [Test]
-        public void Part2()
+        [TestCase("rybryb", "32")]
+        [TestCase("vrvbvg", "33")]
+        [TestCase("groovyyoyo", "55")]
+        [TestCase("roygbvroygbvroygbv", "103")]
+        public void Part2(string input, string expectedResult)
         {
             //Prepare
-            var dataset = TestDataReader.ReadDataSet("TestDataSetDay02.txt");
+            string[] dataset = [input];
             var solution = new AdventOfCode2026Solutions.Day02.Solution();
 
             //act
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo(expectedResult));
         }
     }
 }
