@@ -25,7 +25,49 @@ namespace AdventOfCode2026Solutions.Day02
 
         public string SolvePart2(string[] datasetLines)
         {
-            return "To be implemented";
+            Dictionary<char, string> travelDistancesDictionary = new()
+            {
+                { 'r', "-oygbvr" },
+                { 'o', "-ygbvro" },
+                { 'y', "-gbvroy" },
+                { 'g', "-bvroyg" },
+                { 'b', "-vroygb" },
+                { 'v', "-roygbv" }
+            };
+            Dictionary<char, int> wayPointColorCount = new() { { 'r', 0 }, { 'o', 0 }, { 'y', 0 }, { 'g', 0 }, { 'b', 0 }, { 'v', 0 } };
+
+            foreach (char color in datasetLines[0])
+                wayPointColorCount[color] += 1;
+
+            int distanceTravelled = 0;
+            var currentPosition = 'r';
+            bool hasMoreColors = true;
+            
+            while (hasMoreColors)
+            {
+                var currentDistanceSchema = travelDistancesDictionary[currentPosition];
+                var distanceToNext = 0;
+
+                for(int d = 6; d > 0; d--)
+                {
+                    var prefferedNextColor = currentDistanceSchema[d];
+
+                    if (wayPointColorCount[prefferedNextColor]>0)
+                    {
+                        distanceToNext = d;
+                        wayPointColorCount[prefferedNextColor] -= 1;
+                        currentPosition = prefferedNextColor;
+                        break;
+                    }
+                }
+
+                if(distanceToNext == 0)
+                    hasMoreColors = false;
+
+                distanceTravelled += distanceToNext;
+            }
+
+            return distanceTravelled.ToString();
         }
     }
 }

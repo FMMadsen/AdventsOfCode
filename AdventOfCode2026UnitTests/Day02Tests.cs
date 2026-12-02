@@ -21,19 +21,22 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo(expectedResult));
         }
 
-        [Ignore("Solution not yet implemented")]
         [Test]
-        public void Part2()
+        [TestCase("rybryb", "32")]
+        [TestCase("vrvbvg", "33")]
+        [TestCase("groovyyoyo", "55")]
+        [TestCase("roygbvroygbvroygbv", "103")]
+        public void Part2(string input, string expectedResult)
         {
             //Prepare
-            var dataset = TestDataReader.ReadDataSet("TestDataSetDay02.txt");
+            string[] dataset = [input];
             var solution = new AdventOfCode2026Solutions.Day02.Solution();
 
             //act
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo(expectedResult));
         }
     }
 }
