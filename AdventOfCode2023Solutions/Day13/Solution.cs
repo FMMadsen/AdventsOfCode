@@ -1,5 +1,3 @@
-using Common;
-
 namespace AdventOfCode2023Solutions.Day13
 {
     [Puzzle(2023, 13)]
