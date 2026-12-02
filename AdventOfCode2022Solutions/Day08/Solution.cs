@@ -1,6 +1,4 @@
-﻿using Common;
-
-namespace AdventOfCode2022Solutions.Day08
+﻿namespace AdventOfCode2022Solutions.Day08
 {
     [Puzzle(2022, 8)]
     internal class Solutionstring : IAOCSolution

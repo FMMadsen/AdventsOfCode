@@ -1,5 +1,16 @@
 <Project>
 
+  <!-- .targets, not .props: IsTestProject is set by Microsoft.NET.Test.Sdk's NuGet props, which import after Directory.Build.props. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Using Include="NUnit.Framework" />
+    <Using Include="Common" />
+  </ItemGroup>
+
+  <!-- Covers AdventOfCodeYYYYSolutions projects; Common and PuzzleRunner don't match the suffix. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Solutions'))">
+    <Using Include="Common" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />

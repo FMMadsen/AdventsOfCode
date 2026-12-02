@@ -1,5 +1,3 @@
-using Common;
-
 namespace AdventOfCode2024Solutions.Day08
 {
     [Puzzle(2024, 8)]

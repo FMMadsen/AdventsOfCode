@@ -1,5 +1,4 @@
 using AdventOfCode2025Solutions.Day06;
-using NUnit.Framework;
 
 namespace AdventOfCode2025UnitTests
 {
