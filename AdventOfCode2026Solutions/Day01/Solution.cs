@@ -7,12 +7,44 @@ namespace AdventOfCode2026Solutions.Day01
 
         public string SolvePart1(string[] datasetLines)
         {
-            return "To be implemented";
+            var manifest = new Manifest();
+
+            foreach (var line in datasetLines)
+                manifest.AddContainer(line);
+
+            var sortedIndex = manifest.GetSortedIndexDesc();
+
+            if (sortedIndex.Count < 3)
+                throw new Exception("Exception: Promised at least 3 of a kind, which is not found.");
+
+            long id1 = sortedIndex[0].IDNumber;
+            long id2 = sortedIndex[1].IDNumber;
+            long id3 = sortedIndex[2].IDNumber;
+
+            long result = id1 * id2 * id3;
+
+            return $"{result}";
         }
 
         public string SolvePart2(string[] datasetLines)
         {
-            return "To be implemented";
+            var manifest = new Manifest();
+
+            foreach (var line in datasetLines)
+                manifest.AddContainer(line);
+
+            var sortedIndex = manifest.GetSortedIndexAsc();
+
+            if (sortedIndex.Count < 3)
+                throw new Exception("Exception: Promised at least 3 of a kind, which is not found.");
+
+            long id1 = sortedIndex[0].IDNumber;
+            long id2 = sortedIndex[1].IDNumber;
+            long id3 = sortedIndex[2].IDNumber;
+
+            long result = id1 * id2 * id3;
+
+            return $"{result}";
         }
     }
 }
