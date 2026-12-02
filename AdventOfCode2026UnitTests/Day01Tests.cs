@@ -29,7 +29,7 @@ namespace AdventOfCode2026UnitTests
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("193050"));
         }
     }
 }
