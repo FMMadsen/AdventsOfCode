@@ -1,6 +1,5 @@
 namespace AdventOfCode2026UnitTests
 {
-    [Ignore("Solution not yet implemented")]
     [TestFixture]
     public class Day03Tests
     {
@@ -29,6 +28,7 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo(expectedResult));
         }
 
+        [Ignore("Solution not yet implemented")]
         [Test]
         public void Part2()
         {
