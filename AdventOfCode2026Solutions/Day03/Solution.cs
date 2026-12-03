@@ -7,7 +7,9 @@ namespace AdventOfCode2026Solutions.Day03
 
         public string SolvePart1(string[] datasetLines)
         {
-            return "To be implemented";
+            var forest = new Forest(datasetLines);
+
+            return "In progress";
         }
 
         public string SolvePart2(string[] datasetLines)
