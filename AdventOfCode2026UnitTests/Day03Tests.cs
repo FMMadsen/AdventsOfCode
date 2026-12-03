@@ -15,6 +15,7 @@ namespace AdventOfCode2026UnitTests
         [TestCase("TestDataSetDay03_example7.txt", "2")]
         [TestCase("TestDataSetDay03_example8.txt", "5")]
         [TestCase("TestDataSetDay03_example9.txt", "30")]
+        [TestCase("TestDataSetDay03_my_example01.txt", "3")]
         public void Part1(string dataSetInput, string expectedResult)
         {
             //Prepare
