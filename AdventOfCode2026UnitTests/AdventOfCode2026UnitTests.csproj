@@ -8,10 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="TestDataSets\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\AdventOfCode2026Solutions\AdventOfCode2026Solutions.csproj" />
     <ProjectReference Include="..\Common\Common.csproj" />
   </ItemGroup>
