@@ -8,13 +8,16 @@ namespace AdventOfCode2026Solutions.Day04
         public string SolvePart1(string[] datasetLines)
         {
             var barcodes = datasetLines.Select(l => new Barcode(l));
-            var totalInstructions = barcodes.Sum(b => b.PrinterInstructions.Length);
+            var totalInstructions = barcodes.Sum(b => b.CreateCompressedPrinterInstructions().Length);
             return totalInstructions.ToString();
         }
 
         public string SolvePart2(string[] datasetLines)
         {
-            return "To be implemented";
+            var giantBarcodeString = string.Concat(datasetLines);
+            var giantBarcode = new Barcode(giantBarcodeString);
+            var compressedPrinterInstruction = giantBarcode.CreateCompressedPrinterInstructions();
+            return compressedPrinterInstruction.Length.ToString();
         }
     }
 }

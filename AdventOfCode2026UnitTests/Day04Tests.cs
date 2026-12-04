@@ -1,4 +1,5 @@
 using AdventOfCode2026Solutions.Day04;
+
 namespace AdventOfCode2026UnitTests
 {
     [TestFixture]
@@ -8,8 +9,8 @@ namespace AdventOfCode2026UnitTests
         public void Part1()
         {
             //Prepare
-            var dataset = TestDataReader.ReadDataSet("TestDataSetDay04.txt");
-            var solution = new AdventOfCode2026Solutions.Day04.Solution();
+            var dataset = TestDataReader.ReadDataSet("TestDataSetDay04_part1.txt");
+            var solution = new Solution();
 
             //act
             var result = solution.SolvePart1(dataset);
@@ -43,19 +44,18 @@ namespace AdventOfCode2026UnitTests
             Assert.That(noOfInstructions, Is.EqualTo(expectedInstructionLink));
         }
 
-        [Ignore("Solution not yet implemented")]
         [Test]
         public void Part2()
         {
             //Prepare
-            var dataset = TestDataReader.ReadDataSet("TestDataSetDay04.txt");
-            var solution = new AdventOfCode2026Solutions.Day04.Solution();
+            var dataset = TestDataReader.ReadDataSet("TestDataSetDay04_part2.txt");
+            var solution = new Solution();
 
             //act
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("16"));
         }
     }
 }
