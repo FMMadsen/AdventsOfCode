@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "PuzzleRunner": {
+      "commandName": "Project",
+      "commandLineArgs": "--year 2026"
+    }
+  }
+}
