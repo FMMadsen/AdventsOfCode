@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-
-namespace AdventOfCode2026Solutions.Day01
+﻿namespace AdventOfCode2026Solutions.Day01
 {
     internal class Manifest
     {
@@ -18,7 +15,7 @@ namespace AdventOfCode2026Solutions.Day01
         internal List<IndexEntry> GetSortedIndexDesc()
         {
             List<IndexEntry> indexEntryList = Index.Select(i => i.Value).ToList();
-            indexEntryList.Sort(delegate(IndexEntry a, IndexEntry b) { return b.Count.CompareTo(a.Count); });
+            indexEntryList.Sort(delegate (IndexEntry a, IndexEntry b) { return b.Count.CompareTo(a.Count); });
             return indexEntryList;
         }
 

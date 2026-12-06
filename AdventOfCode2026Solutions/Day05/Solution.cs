@@ -36,7 +36,7 @@ namespace AdventOfCode2026Solutions.Day05
             Stopwatch sw = Stopwatch.StartNew();
 
             var microwave = new Microwave(datasetLines[0]);
-            var sequenceGenerator = new SequenceGeneator(maxLength: 10, maxNumber: microwave.Buttons.Length - 1);
+            var sequenceGenerator = new SequenceGeneator(maxLength: 3, maxNumber: microwave.Buttons.Length - 1);
 
             sw.Start();
             List<int> relevantStartButtons = [];
