@@ -20,7 +20,6 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo("4268"));
         }
 
-        [Ignore("Solution not yet implemented")]
         [Test]
         public void Part2()
         {
@@ -32,7 +31,7 @@ namespace AdventOfCode2026UnitTests
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("35332647"));
         }
 
         [Test]

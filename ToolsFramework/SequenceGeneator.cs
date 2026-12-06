@@ -4,6 +4,22 @@ namespace ToolsFramework
 {
     public class SequenceGeneator(int maxLength, int maxNumber)
     {
+        public List<int[]> Generate(List<int> startOnlyWith)
+        {
+            List<int[]> seqences = [];
+
+            for (int number = 0; number <= maxNumber; number++)
+            {
+                if (!startOnlyWith.Contains(number))
+                    continue;
+
+                int[] newArray = [number];
+                seqences.Add(newArray);
+                GenerateSequences(seqences, newArray);
+            }
+            return seqences;
+        }
+
         public List<int[]> Generate()
         {
             List<int[]> seqences = [];
