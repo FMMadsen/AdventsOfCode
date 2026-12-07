@@ -7,10 +7,9 @@ namespace ToolsFramework.Geometry
         public long X { get; private set; }
         public long Y { get; private set; }
 
-        public static T FromCoordinateStringXY<T>(long x, long y)
-            where T : Coordinate, new()
+        public static Coordinate Create(long x, long y)
         {
-            return new T()
+            return new Coordinate
             {
                 X = x,
                 Y = y,
@@ -43,6 +42,12 @@ namespace ToolsFramework.Geometry
         public override string ToString()
         {
             return $"{X},{Y}";
+        }
+
+        public void ChangeCoordinates(long x, long y)
+        {
+            X = x;
+            Y = y;
         }
     }
 }

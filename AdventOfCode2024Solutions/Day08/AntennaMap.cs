@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using ToolsFramework;
+﻿using ToolsFramework;
 using ToolsFramework.Geometry;
 
 namespace AdventOfCode2024Solutions.Day08
@@ -33,7 +32,7 @@ namespace AdventOfCode2024Solutions.Day08
                     if (mapSpace == '.')
                         continue;
 
-                    var antennaCoordinate = Coordinate.FromCoordinateStringXY<Coordinate>(x, y);
+                    var antennaCoordinate = Coordinate.Create(x, y);
 
                     if (antennas.TryGetValue(mapSpace, out var aList))
                         aList.Add(antennaCoordinate);
@@ -93,7 +92,7 @@ namespace AdventOfCode2024Solutions.Day08
         {
             var antinodeX = b.X + (b.X - a.X);
             var antinodeY = b.Y + (b.Y - a.Y);
-            var newCoordinate = Coordinate.FromCoordinateStringXY<Coordinate>(antinodeX, antinodeY);
+            var newCoordinate = Coordinate.Create(antinodeX, antinodeY);
             var isWithinMap = IsCoordinateInMap(newCoordinate);
 
             if (isWithinMap)
@@ -109,7 +108,7 @@ namespace AdventOfCode2024Solutions.Day08
         {
             var antinodeX = a.X - (b.X - a.X);
             var antinodeY = a.Y - (b.Y - a.Y);
-            var newCoordinate = Coordinate.FromCoordinateStringXY<Coordinate>(antinodeX, antinodeY);
+            var newCoordinate = Coordinate.Create(antinodeX, antinodeY);
             var isWithinMap = IsCoordinateInMap(newCoordinate);
 
             if (isWithinMap)
@@ -129,11 +128,6 @@ namespace AdventOfCode2024Solutions.Day08
         private static long CreateCoordinateKey(Coordinate coordinate)
         {
             return coordinate.X * 100 + coordinate.Y;
-        }
-
-        private int CreateCoordinateKey(int x, int y)
-        {
-            return x * 100 + y;
         }
 
         private void AddToAntinodeMap(char mapTile, Coordinate coordinate)

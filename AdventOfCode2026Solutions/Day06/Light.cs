@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using ToolsFramework.Geometry;
 
 namespace AdventOfCode2026Solutions.Day06
 {
@@ -13,12 +14,14 @@ namespace AdventOfCode2026Solutions.Day06
 
         public ReadOnlyCollection<Light> Connections => connections.AsReadOnly();
 
-        private List<Light> connections = [];
+        private readonly List<Light> connections = [];
 
         public void AddConnection(Light newConnection)
         {
             connections.Add(newConnection);
             ConnectionCount++;
         }
+
+        public Coordinate? Coordinate { get; set; }
     }
 }

@@ -27,5 +27,17 @@ namespace AdventOfCode2026Solutions.Day05
             for (int i = 0; i < buttonSequence.Length; i++)
                 DisplayValue = Buttons[buttonSequence[i]].Operate(DisplayValue);
         }
+
+        public long PushButton(int buttonId, long displayValue)
+        {
+            DisplayValue = Buttons[buttonId].Operate(displayValue);
+            return DisplayValue;
+        }
+
+        public long PushButton(Button button, long displayValue)
+        {
+            DisplayValue = button.Operate(displayValue);
+            return DisplayValue;
+        }
     }
 }

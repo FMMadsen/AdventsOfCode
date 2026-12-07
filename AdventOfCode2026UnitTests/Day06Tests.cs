@@ -1,3 +1,5 @@
+using ToolsFramework.Geometry;
+
 namespace AdventOfCode2026UnitTests
 {
     [TestFixture]
@@ -17,7 +19,6 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo("6"));
         }
 
-        [Ignore("Solution not yet implemented")]
         [Test]
         public void Part2()
         {
@@ -26,10 +27,10 @@ namespace AdventOfCode2026UnitTests
             var solution = new AdventOfCode2026Solutions.Day06.Solution();
 
             //act
-            var result = solution.SolvePart2(dataset);
+            var result = solution.SolvePart2(dataset, Coordinate.Create(11, 20), Coordinate.Create(10, 22), Coordinate.Create(12, 20), 7);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("12,22"));
         }
     }
 }

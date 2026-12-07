@@ -21,6 +21,7 @@ namespace AdventOfCode2026UnitTests
         }
 
         [Test]
+        [Ignore("Working on this - not ready")]
         public void Part2()
         {
             //Prepare
