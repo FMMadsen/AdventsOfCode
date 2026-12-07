@@ -3,7 +3,7 @@ namespace AdventOfCode2026Solutions.Day07
     [Puzzle(2026, 7)]
     public class Solution : IAOCSolution
     {
-        public string PuzzleName => "Day 7: ";
+        public string PuzzleName => "Day 7: Lava Flows";
 
         public string SolvePart1(string[] datasetLines)
         {

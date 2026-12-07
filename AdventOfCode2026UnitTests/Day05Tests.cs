@@ -15,7 +15,7 @@ namespace AdventOfCode2026UnitTests
             var result = solution.SolvePart1(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("4268"));
         }
 
         [Test]
@@ -29,7 +29,7 @@ namespace AdventOfCode2026UnitTests
             var result = solution.SolvePart2(dataset);
 
             //assert
-            Assert.That(result, Is.EqualTo(""));
+            Assert.That(result, Is.EqualTo("35332647"));
         }
     }
 }
