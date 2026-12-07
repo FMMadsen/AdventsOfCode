@@ -1,6 +1,4 @@
 using AdventOfCode2026Solutions.Day05.Buttons;
-using System.Diagnostics;
-using ToolsFramework;
 
 namespace AdventOfCode2026Solutions.Day05
 {
@@ -9,111 +7,89 @@ namespace AdventOfCode2026Solutions.Day05
     {
         public string PuzzleName => "Day 5: Rhythmic Factory";
 
+        private HashSet<long> listOfSums = [];
+        private List<string> clickHistory = [];
+        private int sequenceCounter = 0;
+
         public string SolvePart1(string[] datasetLines)
         {
+            listOfSums = [];
+            clickHistory = [];
+            sequenceCounter = 0;
+
             var microwave = new Microwave(datasetLines[0]);
+            listOfSums.Add(0);
 
-            List<int> relevantStartButtons = [];
-            for (int b = 0; b < microwave.Buttons.Length; b++)
-                if (microwave.Buttons[b].ButtonType == Buttons.ButtonTypes.Append)
-                    relevantStartButtons.Add(b);
-
-            var sequenceGenerator = new SequenceGeneator(maxLength: 3, maxNumber: microwave.Buttons.Length - 1);
-            var clickSequences = sequenceGenerator.Generate(relevantStartButtons);
-
-            List<long> displayValueResults = [];
-            foreach (var sequence in clickSequences)
+            foreach (var button in microwave.Buttons)
             {
-                microwave.PushButtons(sequence);
-                displayValueResults.Add(microwave.DisplayValue);
+                if (button.ButtonType == ButtonTypes.Append || button.ButtonType == ButtonTypes.Replace)
+                    ClickButtonPart1(microwave, button, currentDisplayValue: 0, timesClicked: 0, clickHistoryString: string.Empty);
             }
-            var distinctiveResults = displayValueResults.Distinct();
-            var sumOfDistinctiveDisplays = distinctiveResults.Sum();
-            return sumOfDistinctiveDisplays.ToString();
+            var totalSum = listOfSums.Sum();
+
+            //Console.WriteLine($"Number of sums found: {listOfSums.Count}");
+            //Console.WriteLine($"Sum of sums: {totalSum}");
+            //Console.WriteLine("All sequences:");
+            //clickHistory.ForEach(Console.WriteLine);
+
+            return totalSum.ToString();
         }
 
-        private void ClickButton(Microwave microwave, HashSet<long> ListOfSums, Button buttonToClick, long currentDisplayValue)
+        private void ClickButtonPart1(Microwave microwave, Button buttonToClick, long currentDisplayValue, long timesClicked, string clickHistoryString)
         {
-            long newDisplayValue = microwave.PushButton(buttonToClick, currentDisplayValue);
-            if (ListOfSums.Contains(newDisplayValue))
+            if (timesClicked >= 3)
                 return;
-            else
-                ListOfSums.Add(newDisplayValue);
 
+            long newDisplayValue = microwave.PushButton(buttonToClick, currentDisplayValue);
+            bool valueIsAdded = listOfSums.Add(newDisplayValue);
 
+            clickHistoryString += $"- {buttonToClick.InstructionString} {newDisplayValue} -";
+            clickHistory.Add($"{++sequenceCounter,4}: {newDisplayValue,5} : {clickHistoryString}");
+            timesClicked++;
 
+            foreach (var button in microwave.Buttons)
+                ClickButtonPart1(microwave, button, newDisplayValue, timesClicked, clickHistoryString);
         }
 
         public string SolvePart2(string[] datasetLines)
         {
-            Stopwatch sw = Stopwatch.StartNew();
-            var microwave = new Microwave(datasetLines[0]);
+            listOfSums = [];
+            clickHistory = [];
+            sequenceCounter = 0;
 
-            HashSet<long> ListOfSums = [];
-            ListOfSums.Add(0);
+            var microwave = new Microwave(datasetLines[0]);
+            listOfSums.Add(0);
 
             foreach (var button in microwave.Buttons)
             {
-                if (button.ButtonType == Buttons.ButtonTypes.Append)
-                    ClickButton(microwave, ListOfSums, button, 0);
+                if (button.ButtonType == ButtonTypes.Append || button.ButtonType == ButtonTypes.Replace)
+                    ClickButtonPart2(microwave, button, currentDisplayValue: 0, timesClicked: 0, clickHistoryString: string.Empty);
             }
+            var totalSum = listOfSums.Sum();
 
-            return "not finalized";
+            //Console.WriteLine($"Number of sums found: {listOfSums.Count}");
+            //Console.WriteLine($"Sum of sums: {totalSum}");
+            //Console.WriteLine("All sequences:");
+            //clickHistory.ForEach(Console.WriteLine);
 
-            //bool stopButton = false;
-            //while (stopButton) for (int number = 0; number <= maxNumber; number++)
-            //{
-            //    if (!startOnlyWith.Contains(number))
-            //        continue;
+            return totalSum.ToString();
+        }
 
-            //    int[] newArray = [number];
-            //    seqences.Add(newArray);
-            //    GenerateSequences(seqences, newArray);
-            //}
-            //return seqences;
+        private void ClickButtonPart2(Microwave microwave, Button buttonToClick, long currentDisplayValue, long timesClicked, string clickHistoryString)
+        {
+            long newDisplayValue = microwave.PushButton(buttonToClick, currentDisplayValue);
 
+            bool valueIsAdded = newDisplayValue < 10000 ? listOfSums.Add(newDisplayValue) : false;
 
+            if (!valueIsAdded)
+                return;
 
-            //var sequenceGenerator = new SequenceGeneator(maxLength: microwave.Buttons.Length - 1, maxNumber: microwave.Buttons.Length - 1);
+            clickHistoryString += $"- {buttonToClick.InstructionString} {newDisplayValue} -";
+            clickHistory.Add($"{++sequenceCounter,4}: {newDisplayValue,5} : {clickHistoryString}");
+            timesClicked++;
 
-            //sw.Start();
-            //List<int> relevantStartButtons = [];
-            //for (int b = 0; b < microwave.Buttons.Length; b++)
-            //    if (microwave.Buttons[b].ButtonType == Buttons.ButtonTypes.Append)
-            //        relevantStartButtons.Add(b);
-
-            //var clickSequences = sequenceGenerator.Generate(relevantStartButtons);
-            //sw.Stop();
-            //Console.WriteLine($"Number of sequences generated: {clickSequences.Count:N0} - in {sw.ElapsedMilliseconds:N0} ms");
-            //sw.Reset();
-
-            //List<long> displayValueResults = [];
-            //long numberOfExecuteSequences = 0;
-            //long numberOfSkippedResults = 0;
-
-            //sw.Start();
-            //foreach (var sequence in clickSequences)
-            //{
-            //    microwave.PushButtons(sequence);
-            //    if (microwave.DisplayValue > 9999)
-            //    {
-            //        numberOfSkippedResults++;
-            //        continue;
-            //    }
-            //    displayValueResults.Add(microwave.DisplayValue);
-            //    numberOfExecuteSequences++;
-            //}
-            //sw.Stop();
-
-            //Console.WriteLine($"Clicked microwave sequences: {clickSequences.Count:N0} - in {sw.ElapsedMilliseconds:N0} ms");
-            //Console.WriteLine($"Number of sequences skipped due to 4 ciffer rule: {numberOfSkippedResults:N0}");
-            //Console.WriteLine($"Results generated: {displayValueResults.Count:N0}");
-            //sw.Reset();
-
-            //var distinctiveResults = displayValueResults.Distinct();
-            //var sumOfDistinctiveDisplays = distinctiveResults.Sum();
-
-            //return sumOfDistinctiveDisplays.ToString();
+            foreach (var button in microwave.Buttons)
+                ClickButtonPart2(microwave, button, newDisplayValue, timesClicked, clickHistoryString);
         }
     }
 }

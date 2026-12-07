@@ -21,7 +21,6 @@ namespace AdventOfCode2026UnitTests
         }
 
         [Test]
-        [Ignore("Working on this - not ready")]
         public void Part2()
         {
             //Prepare
@@ -105,10 +104,15 @@ namespace AdventOfCode2026UnitTests
             int[] clickSequence = buttons.Split(',').Select(int.Parse).ToArray();
 
             //act
-            microwave.PushButtons(clickSequence);
+            long displayValue = 0;
+            foreach (var buttonId in clickSequence)
+            {
+                displayValue = microwave.PushButton(buttonId, displayValue);
+
+            }
 
             //assert
-            Assert.That(microwave.DisplayValue, Is.EqualTo(expectedResult));
+            Assert.That(displayValue, Is.EqualTo(expectedResult));
         }
 
 
