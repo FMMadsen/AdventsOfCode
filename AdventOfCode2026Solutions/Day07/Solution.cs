@@ -1,3 +1,6 @@
+using AdventOfCode2026Solutions.Day07.Instructions;
+using ToolsFramework.Geometry;
+
 namespace AdventOfCode2026Solutions.Day07
 {
     [Puzzle(2026, 7)]
@@ -7,6 +10,13 @@ namespace AdventOfCode2026Solutions.Day07
 
         public string SolvePart1(string[] datasetLines)
         {
+            Dictionary<string, Coordinate> locations = [];
+
+            for(int i = 0;i< datasetLines.Length;i++)
+            {
+                var instruction = Instruction.Create(datasetLines[i]);
+            }
+
             return "To be implemented";
         }
 
