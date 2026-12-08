@@ -49,5 +49,25 @@ namespace ToolsFramework.Geometry
             X = x;
             Y = y;
         }
+
+        public static Coordinate FindPositionBetweenCoordinates(Coordinate coordinate1, Coordinate coordinate2)
+        {
+            ArgumentNullException.ThrowIfNull(coordinate1, nameof(coordinate1));
+            ArgumentNullException.ThrowIfNull(coordinate2, nameof(coordinate2));
+
+            var xMin = Math.Min(coordinate1.X, coordinate2.X);
+            var xMax = Math.Max(coordinate1.X, coordinate2.X);
+            var yMin = Math.Min(coordinate1.Y, coordinate2.Y);
+            var yMax = Math.Max(coordinate1.Y, coordinate2.Y);
+
+            var deltaX = xMax - xMin;
+            var deltaY = yMax - yMin;
+
+            return new Coordinate()
+            {
+                X = xMin + (deltaX / 2),
+                Y = yMin + (deltaY / 2),
+            };
+        }
     }
 }

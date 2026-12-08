@@ -1,5 +1,4 @@
 using AdventOfCode2026Solutions.Day07.Instructions;
-using ToolsFramework.Geometry;
 
 namespace AdventOfCode2026Solutions.Day07
 {
@@ -10,15 +9,64 @@ namespace AdventOfCode2026Solutions.Day07
 
         public string SolvePart1(string[] datasetLines)
         {
-            Dictionary<string, Coordinate> locations = [];
+            Dictionary<string, Location> locations = [];
 
-            for(int i = 0;i< datasetLines.Length;i++)
+            for (int i = 0; i < datasetLines.Length; i++)
             {
                 var instruction = Instruction.Create(datasetLines[i]);
+                InitializeLocation(locations, instruction);
             }
 
-            return "To be implemented";
+            var shovel = GetShovel(locations);
+            if (shovel == null) return "Shovel not found";
+            shovel.ResolveDependencies(maxDepth: locations.Count, previousDepth: 0);
+
+            return shovel.HasCoordinate ? shovel.CoordinateAsString : "Shovel has no coordinate";
         }
+
+        private static void InitializeLocation(Dictionary<string, Location> locations, Instruction instruction)
+        {
+            if (!locations.TryGetValue(instruction.LocationName, out Location? location))
+            {
+                location = new() { Name = instruction.LocationName };
+                locations.Add(location.Name, location);
+            }
+
+            location.IsShovel = instruction.IsShovel;
+
+            switch (instruction.InstructionType)
+            {
+                case InstructionTypes.FixedPosition:
+                    var fpInst = instruction as FixedPositionInstruction ?? throw new Exception($"Instruction with type {instruction.InstructionType} does not match the object type");
+                    location.SetFixedLocation(fpInst.Coordinate);
+                    break;
+                case InstructionTypes.IsBetween:
+                    var ibInst = instruction as InBetweenInstruction ?? throw new Exception($"Instruction with type {instruction.InstructionType} does not match the object type");
+                    if (!locations.TryGetValue(ibInst.LocationBetweenNameA, out Location? locA))
+                    {
+                        locA = new() { Name = ibInst.LocationBetweenNameA };
+                        locations.Add(locA.Name, locA);
+                    }
+                    if (!locations.TryGetValue(ibInst.LocationBetweenNameB, out Location? locB))
+                    {
+                        locB = new() { Name = ibInst.LocationBetweenNameB };
+                        locations.Add(locB.Name, locB);
+                    }
+                    location.SetBetweenInformation(locA, locB);
+                    break;
+                case InstructionTypes.RelativePosition:
+                    var relInst = instruction as RelativePositionInstruction ?? throw new Exception($"Instruction with type {instruction.InstructionType} does not match the object type");
+                    if (!locations.TryGetValue(relInst.RelativePositionedLocationName, out Location? loc))
+                    {
+                        loc = new() { Name = relInst.RelativePositionedLocationName };
+                        locations.Add(loc.Name, loc);
+                    }
+                    location.SetRelativeLocation(loc, relInst.RelativePosition);
+                    break;
+            }
+        }
+
+        private static Location? GetShovel(Dictionary<string, Location> locations) => locations.Values.FirstOrDefault(kvp => kvp.IsShovel);
 
         public string SolvePart2(string[] datasetLines)
         {

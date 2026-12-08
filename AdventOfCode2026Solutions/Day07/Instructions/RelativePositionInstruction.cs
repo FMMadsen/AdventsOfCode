@@ -7,7 +7,7 @@ namespace AdventOfCode2026Solutions.Day07.Instructions
         public Vector2 RelativePosition { get; init; }
         public string RelativePositionedLocationName { get; init; }
 
-        public RelativePositionInstruction(string instructionString, string locationName) : base(InstructionTypes.FixedPosition, instructionString, locationName) 
+        public RelativePositionInstruction(string instructionString, string locationName) : base(InstructionTypes.RelativePosition, instructionString, locationName) 
         {
             var splitParts = instructionString.Split(' ');
 

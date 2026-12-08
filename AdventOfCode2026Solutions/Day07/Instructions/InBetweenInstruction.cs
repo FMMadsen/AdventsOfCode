@@ -5,7 +5,7 @@
         public string LocationBetweenNameA {  get; init; }
         public string LocationBetweenNameB {  get; init; }
 
-        public InBetweenInstruction(string instructionString, string locationName) : base(InstructionTypes.FixedPosition, instructionString, locationName)
+        public InBetweenInstruction(string instructionString, string locationName) : base(InstructionTypes.IsBetween, instructionString, locationName)
         {
             var splitParts = instructionString.Split(' ');
 
