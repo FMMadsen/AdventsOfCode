@@ -20,7 +20,6 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo("10185,13797"));
         }
 
-        [Ignore("Solution not yet implemented")]
         [Test]
         public void Part2()
         {

@@ -19,7 +19,7 @@ namespace AdventOfCode2026Solutions.Day07
 
             var shovel = GetShovel(locations);
             if (shovel == null) return "Shovel not found";
-            shovel.ResolveDependencies(maxDepth: locations.Count, previousDepth: 0);
+            shovel.ResolveDependencies();
 
             return shovel.HasCoordinate ? shovel.CoordinateAsString : "Shovel has no coordinate";
         }
@@ -70,6 +70,24 @@ namespace AdventOfCode2026Solutions.Day07
 
         public string SolvePart2(string[] datasetLines)
         {
+            Dictionary<string, Location> locations = [];
+
+            for (int i = 0; i < datasetLines.Length; i++)
+            {
+                var instruction = Instruction.Create(datasetLines[i]);
+                InitializeLocation(locations, instruction);
+            }
+
+            var unresolvedLocations = locations.Values.Where(l => !l.HasCoordinate).ToList();
+            foreach (var location in unresolvedLocations)
+                location.ResolveDependencies();
+
+            var resolvedLocations = locations.Values.Where(l => l.HasCoordinate).ToList();
+            Console.WriteLine($"Number of locations resolved: {resolvedLocations.Count}");
+
+            var X = locations.Values.FirstOrDefault(l => l.Name.Contains('x', StringComparison.OrdinalIgnoreCase));
+            Console.WriteLine($"Found x location: {X.ToString()}");
+
             return "To be implemented";
         }
     }

@@ -13,7 +13,7 @@ namespace ToolsFramework
             return NumberTools.ModulusConverNumberIntoRange(nextColorSelectorIncrementer++, 1, 14);
         }
 
-        public static void PrintMapToConsole(char[,]? map, char emptyTile = ' ', bool setDifferentMapElementColors = true, bool printMapCompressed = false)
+        public static void PrintMapToConsole(char[,]? map, char emptyTile = ' ', bool setDifferentMapElementColors = true, bool printMapCompressed = false, bool printRowColumnNumbers = true)
         {
             ArgumentNullException.ThrowIfNull(map);
 
@@ -26,7 +26,7 @@ namespace ToolsFramework
             if (setDifferentMapElementColors)
             {
                 Console.BackgroundColor = ConsoleColor.Black;
-                Console.ForegroundColor = ConsoleColor.White;
+                Console.ForegroundColor = ConsoleColor.Cyan;
                 _mapElementColors = [];
             }
 
@@ -34,20 +34,24 @@ namespace ToolsFramework
 
             Console.WriteLine();
 
-            Console.Write("    ");
-            for (int x = 0; x < cols; x++)
-                if (x < 10)
-                    Console.Write("{0}", x + mapSpacing);
-                else
-                    Console.Write(x);
-            Console.WriteLine();
+            if (printRowColumnNumbers)
+            {
+                Console.Write("    ");
+                for (int x = 0; x < cols; x++)
+                    if (x < 10)
+                        Console.Write("{0}", x + mapSpacing);
+                    else
+                        Console.Write(x);
+                Console.WriteLine();
+            }
 
             for (int y = 0; y < rows; y++)
             {
                 if (setDifferentMapElementColors)
                     Console.ForegroundColor = ConsoleColor.White;
 
-                Console.Write(" {0,2} ", y);
+                if(printRowColumnNumbers)
+                    Console.Write(" {0,2} ", y);
 
                 for (int x = 0; x < cols; x++)
                 {

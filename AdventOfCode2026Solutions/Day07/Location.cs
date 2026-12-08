@@ -16,6 +16,11 @@ namespace AdventOfCode2026Solutions.Day07
         private readonly List<Location[]> betweenLocationsList = [];
         private readonly List<PointVector> relativeLocationsList = [];
 
+        public override string ToString()
+        {
+            return $"{Name} Dependencies:{isDependentOn.Count} Others dependnent on this:{hasImpactOn.Count} InBetween:{betweenLocationsList.Count} RelativeLocation:{relativeLocationsList.Count}";
+        }
+
         public void SetFixedLocation(Coordinate? coordinate)
         {
             ArgumentNullException.ThrowIfNull(coordinate, nameof(coordinate));
@@ -52,19 +57,15 @@ namespace AdventOfCode2026Solutions.Day07
             hasImpactOn.Add(location);
         }
 
-        public void ResolveDependencies(int maxDepth, int previousDepth)
+        public void ResolveDependencies()
         {
-            var currentDepth = previousDepth++;
-
-            if (currentDepth > maxDepth) return;
-
             if (HasCoordinate)
                 return;
 
             if (isDependentOn.Count == 0) return;
 
             foreach (var dependency in isDependentOn)
-                dependency.ResolveDependencies(maxDepth, currentDepth);
+                dependency.ResolveDependencies();
 
             //At this point - all dependencies for this location has been resolved as best as possible
 
@@ -77,8 +78,8 @@ namespace AdventOfCode2026Solutions.Day07
 
             //No need to red-flag (Exception) if current location at this point has a Coordinate, since it potentially could be
             //that some dead ends exist that cannot be resolved, where other depenencies can resolve coordinate. But let's yellow flag it (log)
-            if (!HasCoordinate)
-                Console.WriteLine($"Location {Name} does not have Coordinate after resolving.");
+            //if (!HasCoordinate)
+            //    Console.WriteLine($"Location {Name} does not have Coordinate after resolving.");
         }
 
         private void ResolveRelativeLocations()
@@ -125,5 +126,13 @@ namespace AdventOfCode2026Solutions.Day07
         public string CoordinateAsString => coordinate?.ToString() ?? string.Empty;
 
         public bool HasCoordinate => coordinate != null;
+
+        public Coordinate GetCoordinate()
+        {
+            if (coordinate == null)
+                throw new Exception("Illigial request for coordinate before the Location is resolved!");
+
+            return coordinate;
+        }
     }
 }
