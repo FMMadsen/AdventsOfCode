@@ -2,9 +2,9 @@
 
 namespace AdventOfCode2026Solutions.Day07
 {
-    internal class PointVector
+    public class PointVector
     {
-        internal required Vector2 Vector { get; init; }
-        internal required Location Location { get; init; }
+        public required Vector2 Vector { get; init; }
+        public required Location Location { get; init; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using AdventOfCode2026Solutions.Day07.Instructions;
+using System.Numerics;
 using ToolsFramework.Geometry;
 
 namespace AdventOfCode2026Solutions.Day07
@@ -7,143 +8,124 @@ namespace AdventOfCode2026Solutions.Day07
     {
         public required string Name { get; init; }
 
-        public bool IsShovel { get; set; }
         private Coordinate? _coordinate;
 
-        private readonly List<Location> _isDependentOn = [];
-        private readonly List<Location[]> _inLineLocationsList = [];
-        private readonly List<PointVector> _relativeLocationsList = [];
-
-        private readonly List<Location> _isReverseDependentOn = [];
-        private readonly List<Location[]> _reverseInlineLocationsList = [];
-        private readonly List<PointVector> _reverseRelativeLocationsList = [];
+        public List<Location[]> InlinePositions { get; set; } = [];
+        public List<PointVector> VectorPositions { get; init; } = [];
 
         public override string ToString()
         {
-            //return $"{Name} Dependencies:{isDependentOn.Count} Others dependnent on this:{hasImpactOn.Count} InLine:{inLineLocationsList.Count} RelativeLocation:{relativeLocationsList.Count}";
-            return Name;
+            return HasCoordinate ? "#."+ Name : Name;
         }
 
-        public void SetFixedLocation(Coordinate? coordinate)
+        public static void InitializeLocation(Dictionary<string, Location> locations, FixedPositionInstruction instruction)
         {
-            ArgumentNullException.ThrowIfNull(coordinate, nameof(coordinate));
-            this._coordinate = coordinate;
+            ArgumentNullException.ThrowIfNull(instruction.Coordinate, nameof(instruction.Coordinate));
+            var location = GetOrCreateLocation(locations, instruction.LocationName);
+            location._coordinate = instruction.Coordinate;
         }
 
-        public void SetBetweenInformation(Location location1, Location location2)
+        public static void InitializeLocation(Dictionary<string, Location> locations, InBetweenInstruction instruction)
         {
-            ArgumentNullException.ThrowIfNull(location1, nameof(location1));
-            ArgumentNullException.ThrowIfNull(location2, nameof(location2));
+            var location = GetOrCreateLocation(locations, instruction.LocationName);
 
-            _inLineLocationsList.Add([location1, this, location2]);
-            _isDependentOn.Add(location1);
-            _isDependentOn.Add(location2);
-
-            location1._reverseInlineLocationsList.Add([location1, this, location2]);
-            location2._reverseInlineLocationsList.Add([location1, this, location2]);
-            location1._isReverseDependentOn.Add(this);
-            location2._isReverseDependentOn.Add(this);
-        }
-
-        public void SetRelativeLocation(Location location, Vector2 vector)
-        {
-            ArgumentNullException.ThrowIfNull(location, nameof(location));
-
-            _relativeLocationsList.Add(new PointVector { Location = location, Vector = vector });
-            _isDependentOn.Add(location);
-
-            location._isReverseDependentOn.Add(this);
-            location._reverseRelativeLocationsList.Add(new PointVector { Location = this, Vector = -vector });
-        }
-
-        public void ResolveDependencies()
-        {
-            if (HasCoordinate)
-                return;
-
-            if (_isDependentOn.Count == 0) return;
-
-            foreach (var dependency in _isDependentOn)
-                dependency.ResolveDependencies();
-
-            //At this point - all dependencies for this location has been resolved as best as possible
-
-            ResolveInlineLocations(_inLineLocationsList);
-
-            if (HasCoordinate)
-                return;
-
-            ResolveRelativeLocations(_relativeLocationsList);
-
-            //No need to red-flag (Exception) if current location at this point has a Coordinate, since it potentially could be
-            //that some dead ends exist that cannot be resolved, where other depenencies can resolve coordinate. But let's yellow flag it (log)
-            //if (!HasCoordinate)
-            //    Console.WriteLine($"Location {Name} does not have Coordinate after resolving.");
-        }
-
-        public void ResolveReverseDependencies()
-        {
-            if (HasCoordinate)
-                return;
-
-            if (_isReverseDependentOn.Count == 0) return;
-
-            foreach (var reverseDependency in _isReverseDependentOn)
-                reverseDependency.ResolveReverseDependencies();
-
-            ResolveInlineLocations(_reverseInlineLocationsList);
-
-            if (HasCoordinate)
-                return;
-
-            ResolveRelativeLocations(_reverseRelativeLocationsList);
-
-        }
-
-        private void ResolveInlineLocations(List<Location[]> inlineLocationsList)
-        {
-            if (inlineLocationsList.Count > 0)
+            if (!locations.TryGetValue((string)instruction.LocationBetweenNameA, out Location? locA))
             {
-                foreach (var betweenLocations in inlineLocationsList)
+                locA = new() { Name = instruction.LocationBetweenNameA };
+                locations.Add(locA.Name, locA);
+            }
+            if (!locations.TryGetValue((string)instruction.LocationBetweenNameB, out Location? locB))
+            {
+                locB = new() { Name = instruction.LocationBetweenNameB };
+                locations.Add(locB.Name, locB);
+            }
+
+            Location[] locationLine = [locA, location, locB];
+            locA.InlinePositions.Add(locationLine);
+            location.InlinePositions.Add(locationLine);
+            locB.InlinePositions.Add(locationLine);
+        }
+
+        public static void InitializeLocation(Dictionary<string, Location> locations, RelativePositionInstruction instruction)
+        {
+            var location = GetOrCreateLocation(locations, instruction.LocationName);
+
+            if (!locations.TryGetValue(instruction.RelativePositionedLocationName, out Location? relatedLocation))
+            {
+                relatedLocation = new() { Name = instruction.RelativePositionedLocationName };
+                locations.Add(relatedLocation.Name, relatedLocation);
+            }
+
+            location.VectorPositions.Add(new PointVector { Location = relatedLocation, Vector = instruction.RelativePosition });
+            relatedLocation.VectorPositions.Add(new PointVector { Location = location, Vector = -instruction.RelativePosition });
+        }
+
+        private static Location GetOrCreateLocation(Dictionary<string, Location> locations, string name)
+        {
+            if (!locations.TryGetValue(name, out Location? location))
+            {
+                location = new() { Name = name };
+                locations.Add(location.Name, location);
+            }
+            return location;
+        }
+
+        public void TryResolveInlinePositions()
+        {
+            foreach (var ilp in InlinePositions)
+            {
+                var locA = ilp[0];
+                var locB = ilp[1];
+                var locC = ilp[2];
+
+                var countCoordinates = ilp.Count(l => l.HasCoordinate);
+
+                if (countCoordinates == 0 || countCoordinates == 1 || countCoordinates == 3)
+                    continue;
+
+                if (locA.HasCoordinate && locB.HasCoordinate && !locC.HasCoordinate)
                 {
-                    if (betweenLocations.Length < 3)
-                        continue;
-
-                    var locA = betweenLocations[0];
-                    var locB = betweenLocations[1];
-                    var locC = betweenLocations[2];
-
-                    if (!locA.HasCoordinate && locB.HasCoordinate && locC.HasCoordinate)// && locA == this)
-                        this._coordinate = Line.ExtendLineToDoubleLength(locC.GetCoordinate(), locB.GetCoordinate());
-
-                    else if (locA.HasCoordinate && !locB.HasCoordinate && locC.HasCoordinate)// && locB == this)
-                        this._coordinate = Line.DetermineMiddlePosition(locA._coordinate!, locC._coordinate!);
-
-                    else if (locA.HasCoordinate && locB.HasCoordinate && !locC.HasCoordinate)// && locC == this)
-                        this._coordinate = Line.ExtendLineToDoubleLength(locA.GetCoordinate(), locB.GetCoordinate());
-
-                    //Console.WriteLine($"Resolved an Inline Location");
-
-                    return; //Once we found a coordinate, we no longer ned to iterate to solve dependencies
+                    locC._coordinate = Line.ExtendLineToDoubleLength(locA.GetCoordinate(), locB.GetCoordinate());
+                    locC.TryResolveInlinePositions();
+                    locC.TryResolveVectorPositions();
                 }
+
+                else if (locA.HasCoordinate && !locB.HasCoordinate && locC.HasCoordinate)
+                {
+                    locB._coordinate = Line.DetermineMiddlePosition(locA._coordinate!, locC._coordinate!);
+                    locB.TryResolveInlinePositions();
+                    locB.TryResolveVectorPositions();
+                }
+
+                else if (!locA.HasCoordinate && locB.HasCoordinate && locC.HasCoordinate)
+                {
+                    locA._coordinate = Line.ExtendLineToDoubleLength(locC.GetCoordinate(), locB.GetCoordinate());
+                    locA.TryResolveInlinePositions();
+                    locA.TryResolveVectorPositions();
+                }
+
+                countCoordinates = ilp.Count(l => l.HasCoordinate);
+                if (countCoordinates != 3)
+                    throw new Exception("Error: full inline resolved, but there are still points without coordinate");
             }
         }
 
-        private void ResolveRelativeLocations(List<PointVector> relativeLocationsList)
+        public void TryResolveVectorPositions()
         {
-            if (relativeLocationsList.Count > 0)
+            if (HasCoordinate)
             {
-                foreach (var relativeLocations in relativeLocationsList)
+                //Console.WriteLine(Name + "#");
+                foreach (var vp in VectorPositions)
                 {
-                    if (!relativeLocations.Location.HasCoordinate)
+                    if (vp.Location.HasCoordinate)
                         continue;
 
-                    //We can cast to long here, as we know we are working with hole numbers and within the scope of long range
-                    var newCoordinate = Coordinate.Create(
-                        x: (long)(relativeLocations.Location._coordinate!.X + relativeLocations.Vector.X),
-                        y: (long)(relativeLocations.Location._coordinate!.Y + relativeLocations.Vector.Y));
-                    this._coordinate = newCoordinate;
-                    return; //Once we found a coordinate, we no longer ned to iterate to solve dependencies
+                    vp.Location._coordinate = Coordinate.Create(
+                        x: (long)(_coordinate!.X - vp.Vector.X),
+                        y: (long)(_coordinate!.Y - vp.Vector.Y));
+
+                    vp.Location.TryResolveVectorPositions();
+                    vp.Location.TryResolveInlinePositions();
                 }
             }
         }

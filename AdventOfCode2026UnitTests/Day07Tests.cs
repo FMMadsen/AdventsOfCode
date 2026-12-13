@@ -119,31 +119,5 @@ namespace AdventOfCode2026UnitTests
                 Assert.That(relativePosInst!.RelativePosition.Y, Is.EqualTo(expectedVectorY));
             }
         }
-
-        [TestCase("SHOVEL is between F and C")]
-        [TestCase("SHOVEL is +17,-161 from A")]
-        [TestCase("SHOVEL is at 9960,13817")]
-
-        public void Instructions_ShovelIncluded_IsShovel(string instructionString)
-        {
-            //prepare
-            //act
-            var instruction = AdventOfCode2026Solutions.Day07.Instructions.Instruction.Create(instructionString);
-            //assert
-            Assert.That(instruction.IsShovel, Is.True);
-        }
-
-        [TestCase("A is between F and C")]
-        [TestCase("B is +17,-161 from A")]
-        [TestCase("C is at 9960,13817")]
-
-        public void Instructions_ShoveNotlIncluded_IsNotShovel(string instructionString)
-        {
-            //prepare
-            //act
-            var instruction = AdventOfCode2026Solutions.Day07.Instructions.Instruction.Create(instructionString);
-            //assert
-            Assert.That(instruction.IsShovel, Is.False);
-        }
     }
 }

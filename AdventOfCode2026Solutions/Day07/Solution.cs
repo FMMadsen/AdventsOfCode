@@ -7,94 +7,69 @@ namespace AdventOfCode2026Solutions.Day07
     {
         public string PuzzleName => "Day 7: Lava Flows";
 
+
+        // #######################  PART 1  #######################
+
+
         public string SolvePart1(string[] datasetLines)
         {
-            var fgColorInitial = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleColor.Blue;
+            var locations = InitializeLocationList(datasetLines);
+            var locWithCoord = locations.Where(HasCoordinate).ToList();
 
-            Dictionary<string, Location> locations = [];
-
-            for (int i = 0; i < datasetLines.Length; i++)
+            foreach (var l in locWithCoord)
             {
-                var instruction = Instruction.Create(datasetLines[i]);
-                InitializeLocation(locations, instruction);
+                l.TryResolveVectorPositions();
+                l.TryResolveInlinePositions();
             }
-
-            var numberOfResolvedLocations = locations.Values.Count(l => l.HasCoordinate);
-            var numberOfUnresolvedLocations = locations.Values.Count(l => !l.HasCoordinate);
-            Console.WriteLine($"Found {datasetLines.Length} instructions. Resulted in {locations.Count} locations. {numberOfResolvedLocations} with coordinates and {numberOfUnresolvedLocations} non-resolved");
 
             var shovel = GetShovel(locations);
             if (shovel == null) return "Shovel not found";
-            if (shovel != null) Console.WriteLine($"Found shovel - resolving dependencies from Shovel...");
-
-            shovel!.ResolveDependencies();
-
-            numberOfResolvedLocations = locations.Values.Count(l => l.HasCoordinate);
-            numberOfUnresolvedLocations = locations.Values.Count(l => !l.HasCoordinate);
-            Console.WriteLine($"Now {numberOfResolvedLocations} with coordinates and {numberOfUnresolvedLocations} non-resolved");
-
-            Console.ForegroundColor = fgColorInitial;
+            PrintStatus(locations);
             return shovel.HasCoordinate ? shovel.CoordinateAsString : "Shovel has no coordinate";
         }
 
+        // #######################  PART 2  #######################
+
+
+
         public string SolvePart2(string[] datasetLines)
         {
-            var fgColorInitial = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleColor.Blue;
+            var locations = InitializeLocationList(datasetLines);
+            var locWithCoord = locations.Where(HasCoordinate).ToList();
 
-            Dictionary<string, Location> locations = [];
-
-            for (int i = 0; i < datasetLines.Length; i++)
+            foreach (var l in locWithCoord)
             {
-                var instruction = Instruction.Create(datasetLines[i]);
-                InitializeLocation(locations, instruction);
-            }
-
-            var X = locations.Values.FirstOrDefault(l => l.Name.Contains('x', StringComparison.OrdinalIgnoreCase));
-
-            // Keep resolving all dependencies in iterations of first dependency, then the reverse dependency
-            // until there are no more progress.
-            //var doContinue = true;
-            var numberOfResolvedLocations = locations.Values.Count(l => l.HasCoordinate);
-            for (int i = 0; i < 10; i++)
-            {
-                PrintStatus(locations);
-
-                var unresolvedLocations = locations.Values.Where(l => !l.HasCoordinate).ToList();
-                foreach (var location in unresolvedLocations)
-                    location.ResolveDependencies();
-
-                PrintStatus(locations);
-
-                unresolvedLocations = locations.Values.Where(l => !l.HasCoordinate).ToList();
-                foreach (var location in unresolvedLocations)
-                    location.ResolveReverseDependencies();
-
-                var newNumberOfResolvedLocations = locations.Values.Count(l => l.HasCoordinate);
-
-
-                //if (newNumberOfResolvedLocations == numberOfResolvedLocations)
-                //    doContinue = false;
-                //else
-                //{
-                //    numberOfResolvedLocations = newNumberOfResolvedLocations;
-                //}
+                l.TryResolveVectorPositions();
+                l.TryResolveInlinePositions();
             }
 
             PrintStatus(locations);
 
-            if (X == null) return "X is not found";
+            var X = GetX(locations);
+            if (X == null) return "X not found";
 
-            Console.ForegroundColor = fgColorInitial;
+            var countLocWithoutCoordinate = locations.Count(NotHaveCoordinate);
+            var countLocWithoutCoordinateAndVector = locations.Where(NotHaveCoordinate).Where(HaveVectorPositions).Count();
+            var countLocWithoutCoordinateAndInline = locations.Where(NotHaveCoordinate).Where(HasInlinePositions).Count();
+            Console.WriteLine($"Locations without coordinate: {countLocWithoutCoordinate}. With Vector: {countLocWithoutCoordinateAndVector}. With Inline: {countLocWithoutCoordinateAndInline}");
+
             return X.HasCoordinate ? X.CoordinateAsString : "X has no coordinate :-(";
         }
 
-        private static void PrintStatus(Dictionary<string, Location> locations)
+
+        // #######################  HELPERS  #######################
+
+
+        private static List<Location> InitializeLocationList(string[] instructionLines)
         {
-            var numberOfResolvedLocations = locations.Values.Count(l => l.HasCoordinate);
-            var numberOfUnresolvedLocations = locations.Values.Count(l => !l.HasCoordinate);
-            Console.WriteLine($"Status counters: Locations with coordinate:{numberOfResolvedLocations} locations withhout coordinates: {numberOfUnresolvedLocations}.");
+            Dictionary<string, Location> locationsDictionary = [];
+
+            for (int i = 0; i < instructionLines.Length; i++)
+            {
+                var instruction = Instruction.Create(instructionLines[i]);
+                InitializeLocation(locationsDictionary, instruction);
+            }
+            return locationsDictionary.Values.ToList();
         }
 
         private static void InitializeLocation(Dictionary<string, Location> locations, Instruction instruction)
@@ -104,52 +79,41 @@ namespace AdventOfCode2026Solutions.Day07
                 location = new() { Name = instruction.LocationName };
                 locations.Add(location.Name, location);
             }
-            location.IsShovel = instruction.IsShovel;
 
             switch (instruction.InstructionType)
             {
                 case InstructionTypes.FixedPosition:
-                    InitializeLocation(locations, (FixedPositionInstruction)instruction, location);
+                    Location.InitializeLocation(locations, (FixedPositionInstruction)instruction);
                     break;
                 case InstructionTypes.IsBetween:
-                    InitializeLocation(locations, (InBetweenInstruction)instruction, location);
+                    Location.InitializeLocation(locations, (InBetweenInstruction)instruction);
                     break;
                 case InstructionTypes.RelativePosition:
-                    InitializeLocation(locations, (RelativePositionInstruction)instruction, location);
+                    Location.InitializeLocation(locations, (RelativePositionInstruction)instruction);
                     break;
             }
         }
 
-        private static void InitializeLocation(Dictionary<string, Location> locations, FixedPositionInstruction instruction, Location location)
+        private static void PrintStatus(List<Location> locations)
         {
-            location.SetFixedLocation(instruction.Coordinate);
+            var numberOfResolvedLocations = locations.Count(l => l.HasCoordinate);
+            var numberOfUnresolvedLocations = locations.Count(l => !l.HasCoordinate);
+            Console.WriteLine($"Status: {locations.Count} Locations - # {numberOfResolvedLocations} - ? {numberOfUnresolvedLocations}.");
         }
 
-        private static void InitializeLocation(Dictionary<string, Location> locations, InBetweenInstruction instruction, Location location)
-        {
-            if (!locations.TryGetValue((string)instruction.LocationBetweenNameA, out Location? locA))
-            {
-                locA = new() { Name = instruction.LocationBetweenNameA };
-                locations.Add(locA.Name, locA);
-            }
-            if (!locations.TryGetValue((string)instruction.LocationBetweenNameB, out Location? locB))
-            {
-                locB = new() { Name = instruction.LocationBetweenNameB };
-                locations.Add(locB.Name, locB);
-            }
-            location.SetBetweenInformation(locA, locB);
-        }
+        private static Location? GetShovel(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("shovel", StringComparison.OrdinalIgnoreCase));
+        private static Location? GetX(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains('x', StringComparison.OrdinalIgnoreCase));
 
-        private static void InitializeLocation(Dictionary<string, Location> locations, RelativePositionInstruction instruction, Location location)
-        {
-            if (!locations.TryGetValue(instruction.RelativePositionedLocationName, out Location? loc))
-            {
-                loc = new() { Name = instruction.RelativePositionedLocationName };
-                locations.Add(loc.Name, loc);
-            }
-            location.SetRelativeLocation(loc, instruction.RelativePosition);
-        }
 
-        private static Location? GetShovel(Dictionary<string, Location> locations) => locations.Values.FirstOrDefault(kvp => kvp.IsShovel);
+        private static bool HasCoordinate(Location l) => l.HasCoordinate;
+        private static bool NotHaveCoordinate(Location l) => !l.HasCoordinate;
+        private static bool HaveVectorPositions(Location l) => l.VectorPositions.Count > 0;
+        private static bool HasInlinePositions(Location l) => l.InlinePositions.Count > 0;
+        private static bool HasOneInlinePosition(Location l) => l.InlinePositions.Count == 1;
+        private static bool HasMultipleInlinePositions(Location l) => l.InlinePositions.Count > 1;
+        private static bool HasInlinePositionsWith0resolved(Location l) => l.InlinePositions.Any(ip => ip.Length == 3 && ip.Count(ip => ip.HasCoordinate) == 0);
+        private static bool HasInlinePositionsWith1resolved(Location l) => l.InlinePositions.Count(ip => ip.Length == 3 && ip.Count(ip => ip.HasCoordinate) == 1) > 0;
+        private static bool HasInlinePositionsWith2resolved(Location l) => l.InlinePositions.Count(ip => ip.Length == 3 && ip.Count(ip => ip.HasCoordinate) == 2) > 0;
+        private static bool HasInlinePositionsWith3resolved(Location l) => l.InlinePositions.Count(ip => ip.Length == 3 && ip.Count(ip => ip.HasCoordinate) == 3) > 0;
     }
 }
