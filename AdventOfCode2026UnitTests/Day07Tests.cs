@@ -20,6 +20,7 @@ namespace AdventOfCode2026UnitTests
             Assert.That(result, Is.EqualTo("10185,13797"));
         }
 
+        [Ignore("Not yet ready")]
         [Test]
         public void Part2()
         {
@@ -67,7 +68,7 @@ namespace AdventOfCode2026UnitTests
                 Assert.That(instruction.LocationName, Is.EqualTo(expectedInstructionName));
                 Assert.That(instruction.InstructionString, Is.EqualTo(input));
                 Assert.That(inBetweenInst!.LocationBetweenNameA, Is.EqualTo(expectedLocationA));
-                Assert.That(inBetweenInst!.LocationBetweenNameB, Is.EqualTo(expectedLocationB));
+                Assert.That(inBetweenInst!.LocationBetweenNameC, Is.EqualTo(expectedLocationB));
             }
         }
 

@@ -1,0 +1,62 @@
+Solution:
+
+
+A(4, 2)
+B(7, 3)
+C(1, 1)
+D(8, 1)
+E(-2, 2)
+F(-1, 3)
+G(-3, 1)
+K(6, 1)
+L(10, 1)
+
+
+
+Given as input to task
+
+C = (1,1)
+F = (-1, 3)
+K = (6, 1)
+
+D is exactly between K and L
+E is exactly between F and G
+A is exactly between B and C
+C is <3,-1> from E
+D is <1,-2> from B
+A = <-2,1> from K
+
+Find the remaining coordinates A,B,C,D,E,G,L
+
+
+
+-----------------------
+Programatically input
+-----------------------
+Columns, all input
+Rows - all the informations
+Columns, must also have an X and Y separate column
+All liner equations are now inputted into rows, one row for each - where each factor is plottet in the right column for that factor.
+
+In between example:
+D is between K and L.
+Meaning that 0 = 2D -K -L (so add this)
+
+Vector example:
+C is 3,-2 from E. => C = E + <x,-2> =>
+C - E = <x,-2>
+
+So this will be the starting input to the matrix
+
+         A   B   C   D   E   F   G   K   L  |   x    y
+R1  (D)  0   0   0   2   0   0   0  -1  -1  |   0    0     2D − K − L = 0
+R2  (E)  0   0   0   0   2  -1  -1   0   0  |   0    0     2E − F − G = 0
+R3  (A)  2  -1  -1   0   0   0   0   0   0  |   0    0     2A − B − C = 0
+R4       0   0   1   0  -1   0   0   0   0  |   3   -1     C − E = (3,−1)
+R5       0  -1   0   1   0   0   0   0   0  |   1   -2     D − B = (1,−2)
+R6       1   0   0   0   0   0   0  -1   0  |  -2    1     A − K = (−2,1)
+R7       0   0   1   0   0   0   0   0   0  |   1    1     C = (1,1)
+R8       0   0   0   0   0   1   0   0   0  |  -1    3     F = (−1,3)
+R9       0   0   0   0   0   0   0   1   0  |   6    1     K = (6,1)
+
+Next step:

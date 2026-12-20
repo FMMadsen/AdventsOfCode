@@ -1,4 +1,5 @@
 using AdventOfCode2026Solutions.Day07.Instructions;
+using ToolsFramework.LinearyAlgebra;
 
 namespace AdventOfCode2026Solutions.Day07
 {
@@ -13,7 +14,8 @@ namespace AdventOfCode2026Solutions.Day07
 
         public string SolvePart1(string[] datasetLines)
         {
-            var locations = InitializeLocationList(datasetLines);
+            var instructionList = InitializeInstructions(datasetLines);
+            var locations = InitializeLocationList(instructionList);
             var locWithCoord = locations.Where(HasCoordinate).ToList();
 
             foreach (var l in locWithCoord)
@@ -34,41 +36,94 @@ namespace AdventOfCode2026Solutions.Day07
 
         public string SolvePart2(string[] datasetLines)
         {
-            var locations = InitializeLocationList(datasetLines);
-            var locWithCoord = locations.Where(HasCoordinate).ToList();
+            var instructionList = InitializeInstructions(datasetLines);
+            //PrintInstructionListOrderByTypeAndInst(instructionList);
+            Console.WriteLine($"Status: {instructionList.Count} instructions");
+            Console.WriteLine("Cleaning input data...");
+            CleanInstructionList(instructionList, doLogActions: false);
+            Console.WriteLine($"Status: {instructionList.Count} instructions");
+            //PrintInstructionListOrderByLocationName(instructionList);
+            Console.WriteLine("Renaming all locations...");
+            RenameAllLocations(instructionList, doLogActions: false);
+            Console.WriteLine("Initialize locations...");
+            var locations = InitializeLocationList(instructionList);
+            PrintStatus(locations);
+            PrintLocationList(locations);
 
+            Console.WriteLine("Resolving Vector & Inline for each location with Coordinate...");
+            var locWithCoord = locations.Where(HasCoordinate).ToList();
             foreach (var l in locWithCoord)
             {
                 l.TryResolveVectorPositions();
                 l.TryResolveInlinePositions();
             }
-
             PrintStatus(locations);
+            //PrintLocationList(locations);
+
+            ResolveUsingMatrix(instructionList, locations);
+
+            var shovel = GetShovel(locations);
+            if (shovel == null) return "Shovel not found";
+            else Console.WriteLine($"Shovel found: {shovel}");
 
             var X = GetX(locations);
             if (X == null) return "X not found";
+            else Console.WriteLine($"X found:      {X}");
 
-            var countLocWithoutCoordinate = locations.Count(NotHaveCoordinate);
-            var countLocWithoutCoordinateAndVector = locations.Where(NotHaveCoordinate).Where(HaveVectorPositions).Count();
-            var countLocWithoutCoordinateAndInline = locations.Where(NotHaveCoordinate).Where(HasInlinePositions).Count();
-            Console.WriteLine($"Locations without coordinate: {countLocWithoutCoordinate}. With Vector: {countLocWithoutCoordinateAndVector}. With Inline: {countLocWithoutCoordinateAndInline}");
+            //var countLocWithoutCoordinate = locations.Count(NotHaveCoordinate);
+            //var countLocWithoutCoordinateAndVector = locations.Where(NotHaveCoordinate).Where(HaveVectorPositions).Count();
+            //var countLocWithoutCoordinateAndInline = locations.Where(NotHaveCoordinate).Where(HasInlinePositions).Count();
+            //Console.WriteLine($"Locations without coordinate: {countLocWithoutCoordinate}. With Vector: {countLocWithoutCoordinateAndVector}. With Inline: {countLocWithoutCoordinateAndInline}");
 
             return X.HasCoordinate ? X.CoordinateAsString : "X has no coordinate :-(";
         }
+
+        // #######################  ADVANCED MATRIX CALCULATIONS - RESOLVE THE REMAINING  #######################
+
+        private static void ResolveUsingMatrix(List<Instruction> instructionList, List<Location> locationList)
+        {
+            var variables = locationList.Select(l => l.Name).ToArray();
+
+            List<Constraint> constraints = [];
+
+            foreach(var instruction in instructionList)
+            {
+                switch (instruction.InstructionType)
+                {
+                    case InstructionTypes.FixedPosition:
+                        var fpi = (FixedPositionInstruction)instruction;
+                        Constraint c = new()
+                        {
+                            ConstraintName = fpi.InstructionString,
+                            ConstantX = fpi.Coordinate!.X,
+                            ConstantY = fpi.Coordinate!.Y,
+                            Coefficients = [new() { VariableName = fpi.LocationName, CoefficientValue = 1 }]
+                        };
+                        constraints.Add(c);
+                        break;
+                    case InstructionTypes.RelativePosition:
+                        break;
+                    case InstructionTypes.IsBetween:
+                        break;
+                }
+            }
+
+            var matrix = new CoefficientMatrix(variables, constraints);
+
+            var solver = new GaussElimination(matrix);
+            solver.ProcessMatrix();
+        }
+
+
 
 
         // #######################  HELPERS  #######################
 
 
-        private static List<Location> InitializeLocationList(string[] instructionLines)
+        private static List<Location> InitializeLocationList(List<Instruction> instructionList)
         {
             Dictionary<string, Location> locationsDictionary = [];
-
-            for (int i = 0; i < instructionLines.Length; i++)
-            {
-                var instruction = Instruction.Create(instructionLines[i]);
-                InitializeLocation(locationsDictionary, instruction);
-            }
+            instructionList.ForEach(i => InitializeLocation(locationsDictionary, i));
             return locationsDictionary.Values.ToList();
         }
 
@@ -94,15 +149,263 @@ namespace AdventOfCode2026Solutions.Day07
             }
         }
 
+        private static List<Instruction> InitializeInstructions(string[] instructionStrings)
+        {
+            return instructionStrings.Select(Instruction.Create).ToList();
+        }
+
+        private static void CleanInstructionList(List<Instruction> instructionList, bool doLogActions)
+        {
+            var instructionListFixedPoint = instructionList.Where(i => i.InstructionType == InstructionTypes.FixedPosition).Select(i => (FixedPositionInstruction)i).ToList();
+            var instructionListIsBetween = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+
+            //No grouping on FixedPoint - since source data don't have any duplicates on inital fixed coordinates
+
+            //CHECK RELATIVE POINT DUPLICATES - where relative position and vector is the same
+            var instructionListRelativePoint = instructionList.Where(i => i.InstructionType == InstructionTypes.RelativePosition).Select(i => (RelativePositionInstruction)i).ToList();
+            var relativePointDuplicatesLocationGroup = instructionListRelativePoint.GroupBy(i => i.InstructionStringWithoutLocation).Where(x => x.Count() > 1).ToList();
+            foreach (var group in relativePointDuplicatesLocationGroup)
+            {
+                var locationsInGroup = group.ToList();
+
+                var newName = "" + string.Join('-', group.Select(i => i.LocationName));
+
+                foreach (var location in group)
+                {
+                    var fromName = location.LocationName;
+                    if (doLogActions)
+                        Console.WriteLine($"Renamed (RelativePos/SameLoc): to {newName,30} from {fromName}");
+                    TryReplaceName(instructionListFixedPoint, fromName, newName);
+                    TryReplaceName(instructionListRelativePoint, fromName, newName);
+                    TryReplaceName(instructionListIsBetween, fromName, newName);
+                }
+
+                for (int i = 1; i < locationsInGroup.Count; i++)
+                    instructionList.Remove(locationsInGroup[i]);
+            }
+
+            //CHECK RELATIVE POINT DUPLICATES - where location name and vector is the same
+            instructionListRelativePoint = instructionList.Where(i => i.InstructionType == InstructionTypes.RelativePosition).Select(i => (RelativePositionInstruction)i).ToList();
+            var relativePointDuplicatesRelativeLocationGroup = instructionListRelativePoint.GroupBy(i => i.InstructionStringWithoutRelativeLocation).Where(x => x.Count() > 1).ToList();
+            foreach (var group in relativePointDuplicatesRelativeLocationGroup)
+            {
+                var locationsInGroup = group.ToList();
+
+                var newName = "" + string.Join('-', group.Select(i => i.RelativePositionedLocationName));
+
+                foreach (var location in group)
+                {
+                    var fromName = location.RelativePositionedLocationName;
+
+                    if (doLogActions)
+                        Console.WriteLine($"Renamed (RelativePos/SameRelLoc): to {newName,30} from {fromName}");
+                    TryReplaceName(instructionListFixedPoint, fromName, newName);
+                    TryReplaceName(instructionListRelativePoint, fromName, newName);
+                    TryReplaceName(instructionListIsBetween, fromName, newName);
+                }
+
+                for (int i = 1; i < locationsInGroup.Count; i++)
+                    instructionList.Remove(locationsInGroup[i]);
+            }
+
+            //CHECK IS-BETWEEN POINT DUPLICATES - where BOTH RELATIVE LOCATIONS, A and C are the same => Consolidate B
+            instructionListIsBetween = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+            var isBetweenPointDuplicatesA_C = instructionListIsBetween.GroupBy(i => ($"{i.LocationBetweenNameA}-{i.LocationBetweenNameC}")).Where(x => x.Count() > 1).ToList();
+            foreach (var group in isBetweenPointDuplicatesA_C)
+            {
+                var locationsInGroup = group.ToList();
+
+                var newName = "" + string.Join('-', group.Select(i => i.LocationName));
+
+                foreach (var location in group)
+                {
+                    var fromName = location.LocationName;
+
+                    if (doLogActions)
+                        Console.WriteLine($"Renamed (IsBetween:B): to {newName,30} from {location.LocationName}");
+                    TryReplaceName(instructionListFixedPoint, location.LocationName, newName);
+                    TryReplaceName(instructionListRelativePoint, location.LocationName, newName);
+                    TryReplaceName(instructionListIsBetween, location.LocationName, newName);
+                }
+
+                for (int i = 1; i < locationsInGroup.Count; i++)
+                    instructionList.Remove(locationsInGroup[i]);
+            }
+
+
+            //CHECK IS-BETWEEN POINT DUPLICATES - where A and B are the the same => Consolidate C
+            instructionListIsBetween = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+            var isBetweenPointDuplicatesA_B = instructionListIsBetween.GroupBy(i => ($"{i.LocationBetweenNameA}-{i.LocationName}")).Where(x => x.Count() > 1).ToList();
+            foreach (var group in isBetweenPointDuplicatesA_B)
+            {
+                var locationsInGroup = group.ToList();
+
+                var newName = "" + string.Join('-', group.Select(i => i.LocationBetweenNameC));
+
+                foreach (var location in group)
+                {
+                    var fromName = location.LocationBetweenNameC;
+
+                    if (doLogActions)
+                        Console.WriteLine($"Renamed (IsBetween:C): to {newName,30} from {fromName}");
+                    TryReplaceName(instructionListFixedPoint, fromName, newName);
+                    TryReplaceName(instructionListRelativePoint, fromName, newName);
+                    TryReplaceName(instructionListIsBetween, fromName, newName);
+                }
+
+                for (int i = 1; i < locationsInGroup.Count; i++)
+                    instructionList.Remove(locationsInGroup[i]);
+            }
+
+            //CHECK IS-BETWEEN POINT DUPLICATES - where B and C are the the same => Consolidate A
+            instructionListIsBetween = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+            var isBetweenPointDuplicatesB_C = instructionListIsBetween.GroupBy(i => ($"{i.LocationName}-{i.LocationBetweenNameC}")).Where(x => x.Count() > 1).ToList();
+            foreach (var group in isBetweenPointDuplicatesB_C)
+            {
+                var locationsInGroup = group.ToList();
+
+                var newName = "" + string.Join('-', group.Select(i => i.LocationBetweenNameA));
+
+                foreach (var location in group)
+                {
+                    var fromName = location.LocationBetweenNameA;
+
+                    if (doLogActions)
+                        Console.WriteLine($"Renamed (IsBetween:C): to {newName,30} from {fromName}");
+                    TryReplaceName(instructionListFixedPoint, fromName, newName);
+                    TryReplaceName(instructionListRelativePoint, fromName, newName);
+                    TryReplaceName(instructionListIsBetween, fromName, newName);
+                }
+
+                for (int i = 1; i < locationsInGroup.Count; i++)
+                    instructionList.Remove(locationsInGroup[i]);
+            }
+
+            //CHECK IS-BETWEEN POINT DUPLICATES - where B and C are the the same as B and A => Consolidate A and C
+            instructionListIsBetween = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+            var isBetweenPointDuplicatesOnB = instructionListIsBetween.GroupBy(i => i.LocationName).Where(x => x.Count() > 1).ToList();
+            foreach (var group in isBetweenPointDuplicatesOnB)
+            {
+                foreach (var instruction in group)
+                {
+                    var A = instruction.LocationBetweenNameA;
+                    var duplicate = group.FirstOrDefault(i => i.LocationBetweenNameC == A);
+                    if (duplicate != null)
+                    {
+                        var newName = $"{duplicate.LocationBetweenNameA}-{instruction.LocationBetweenNameC}";
+                        var fromName1 = duplicate.LocationBetweenNameA;
+                        var fromName2 = instruction.LocationBetweenNameC;
+
+                        if (doLogActions)
+                            Console.WriteLine($"Renamed (IsBetween:A/C): to {newName,30} from {fromName1}");
+                        TryReplaceName(instructionListFixedPoint, fromName1, newName);
+                        TryReplaceName(instructionListRelativePoint, fromName1, newName);
+                        TryReplaceName(instructionListIsBetween, fromName1, newName);
+
+                        if (doLogActions)
+                            Console.WriteLine($"Renamed (IsBetween:A/C): to {newName,30} from {fromName2}");
+                        TryReplaceName(instructionListFixedPoint, fromName2, newName);
+                        TryReplaceName(instructionListRelativePoint, fromName2, newName);
+                        TryReplaceName(instructionListIsBetween, fromName2, newName);
+
+                        instructionList.Remove(duplicate);
+                    }
+                }
+            }
+        }
+
+        private static void RenameAllLocations(List<Instruction> instructionList, bool doLogActions)
+        {
+            var instructionListRelativePoint = instructionList.Where(i => i.InstructionType == InstructionTypes.RelativePosition).Select(i => (RelativePositionInstruction)i).ToList();
+            var instructionListInlinePoint = instructionList.Where(i => i.InstructionType == InstructionTypes.IsBetween).Select(i => (InBetweenInstruction)i).ToList();
+            var instructionListFixedPoint = instructionList.Where(i => i.InstructionType == InstructionTypes.FixedPosition).Select(i => (FixedPositionInstruction)i).ToList();
+
+            var unionAllNames = instructionList.Select(i => i.LocationName);
+            unionAllNames = unionAllNames.Union(instructionListRelativePoint.Select(i => i.RelativePositionedLocationName));
+            unionAllNames = unionAllNames.Union(instructionListInlinePoint.Select(i => i.LocationBetweenNameA));
+            unionAllNames = unionAllNames.Union(instructionListInlinePoint.Select(i => i.LocationBetweenNameC));
+
+            var uniqueLocationNames = unionAllNames.Distinct().ToList();
+
+            if (doLogActions)
+                Console.WriteLine($"Renaming all locations ({uniqueLocationNames.Count})...");
+
+            foreach (var fromName in uniqueLocationNames)
+            {
+                var newName = NameGenerator.GetName();
+
+                if (fromName.Contains("SHOVEL", StringComparison.OrdinalIgnoreCase))
+                    newName = "SHO";
+
+                if (fromName.Contains('X', StringComparison.OrdinalIgnoreCase))
+                    newName = "oXo";
+
+                if (doLogActions)
+                    Console.WriteLine($"Renaming {fromName} to {newName}");
+
+                TryReplaceName(instructionListFixedPoint, fromName, newName);
+                TryReplaceName(instructionListRelativePoint, fromName, newName);
+                TryReplaceName(instructionListInlinePoint, fromName, newName);
+            }
+
+        }
+
+        private static void TryReplaceName(List<FixedPositionInstruction> instructionList, string oldName, string newName)
+        {
+            instructionList.ForEach(i => i.TryReplaceName(oldName, newName));
+        }
+
+        private static void TryReplaceName(List<RelativePositionInstruction> instructionList, string oldName, string newName)
+        {
+            instructionList.ForEach(i => i.TryReplaceName(oldName, newName));
+        }
+
+        private static void TryReplaceName(List<InBetweenInstruction> instructionList, string oldName, string newName)
+        {
+            instructionList.ForEach(i => i.TryReplaceName(oldName, newName));
+        }
+
+        private static void PrintInstructionListByType(List<Instruction> instructionList)
+        {
+            Console.WriteLine($"INSTRUCTION LIST: ({instructionList.Count})");
+            var orderedList = instructionList.OrderBy(i => i.InstructionType).ThenBy(i => i.InstructionString).ToList();
+            orderedList.ForEach(i => Console.WriteLine(i));
+        }
+
+        private static void PrintInstructionListOrderByTypeAndInst(List<Instruction> instructionList)
+        {
+            Console.WriteLine($"INSTRUCTION LIST: ({instructionList.Count})");
+            var orderedList = instructionList.OrderBy(i => i.InstructionType).ThenBy(i => i.InstructionStringWithoutLocation).ToList();
+            orderedList.ForEach(i => Console.WriteLine(i));
+        }
+
+        private static void PrintInstructionListOrderByLocationName(List<Instruction> instructionList)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"INSTRUCTION LIST: ({instructionList.Count})");
+            var orderedList = instructionList.OrderBy(i => i.LocationName).ToList();
+            orderedList.ForEach(i => Console.WriteLine(i));
+            Console.WriteLine();
+        }
+
+        private static void PrintLocationList(List<Location> locationList)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"LOCATION LIST: ({locationList.Count})");
+            var orderedList = locationList.OrderBy(i => i.Name).ToList();
+            orderedList.ForEach(i => i.PrintLocation());
+            Console.WriteLine();
+        }
+
         private static void PrintStatus(List<Location> locations)
         {
             var numberOfResolvedLocations = locations.Count(l => l.HasCoordinate);
             var numberOfUnresolvedLocations = locations.Count(l => !l.HasCoordinate);
-            Console.WriteLine($"Status: {locations.Count} Locations - # {numberOfResolvedLocations} - ? {numberOfUnresolvedLocations}.");
+            Console.WriteLine($"Status: {locations.Count} Locations - {numberOfResolvedLocations} with coordinate - {numberOfUnresolvedLocations} without coordinate");
         }
 
-        private static Location? GetShovel(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("shovel", StringComparison.OrdinalIgnoreCase));
-        private static Location? GetX(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains('x', StringComparison.OrdinalIgnoreCase));
+        private static Location? GetShovel(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("sho", StringComparison.OrdinalIgnoreCase));
+        private static Location? GetX(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("x", StringComparison.OrdinalIgnoreCase));
 
 
         private static bool HasCoordinate(Location l) => l.HasCoordinate;

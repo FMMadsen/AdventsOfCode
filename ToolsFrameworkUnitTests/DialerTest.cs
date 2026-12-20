@@ -1,5 +1,4 @@
-﻿using NUnit.Framework;
-using ToolsFramework;
+﻿using ToolsFramework;
 
 namespace ToolsFrameworkUnitTests
 {
