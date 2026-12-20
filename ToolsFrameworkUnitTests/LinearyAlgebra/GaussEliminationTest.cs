@@ -7,7 +7,6 @@ namespace ToolsFrameworkUnitTests.LinearyAlgebra
     [TestFixture]
     public class GaussEliminationTest
     {
-        [Ignore("Functionality not yet implemented")]
         [Test]
         public void ProcessMatrix_MediumComplexScenario_SolvesMatrix()
         {

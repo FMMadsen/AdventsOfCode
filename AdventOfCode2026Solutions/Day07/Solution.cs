@@ -44,20 +44,20 @@ namespace AdventOfCode2026Solutions.Day07
             Console.WriteLine($"Status: {instructionList.Count} instructions");
             //PrintInstructionListOrderByLocationName(instructionList);
             Console.WriteLine("Renaming all locations...");
-            RenameAllLocations(instructionList, doLogActions: false);
+            //RenameAllLocations(instructionList, doLogActions: false);
             Console.WriteLine("Initialize locations...");
             var locations = InitializeLocationList(instructionList);
-            PrintStatus(locations);
-            PrintLocationList(locations);
+            //PrintStatus(locations);
+            //PrintLocationList(locations);
 
-            Console.WriteLine("Resolving Vector & Inline for each location with Coordinate...");
-            var locWithCoord = locations.Where(HasCoordinate).ToList();
-            foreach (var l in locWithCoord)
-            {
-                l.TryResolveVectorPositions();
-                l.TryResolveInlinePositions();
-            }
-            PrintStatus(locations);
+            //Console.WriteLine("Resolving Vector & Inline for each location with Coordinate...");
+            //var locWithCoord = locations.Where(HasCoordinate).ToList();
+            //foreach (var l in locWithCoord)
+            //{
+            //    l.TryResolveVectorPositions();
+            //    l.TryResolveInlinePositions();
+            //}
+            //PrintStatus(locations);
             //PrintLocationList(locations);
 
             ResolveUsingMatrix(instructionList, locations);
@@ -92,18 +92,36 @@ namespace AdventOfCode2026Solutions.Day07
                 {
                     case InstructionTypes.FixedPosition:
                         var fpi = (FixedPositionInstruction)instruction;
-                        Constraint c = new()
+                        Constraint c1 = new()
                         {
                             ConstraintName = fpi.InstructionString,
                             ConstantX = fpi.Coordinate!.X,
                             ConstantY = fpi.Coordinate!.Y,
                             Coefficients = [new() { VariableName = fpi.LocationName, CoefficientValue = 1 }]
                         };
-                        constraints.Add(c);
+                        constraints.Add(c1);
                         break;
                     case InstructionTypes.RelativePosition:
+                        var rpi = (RelativePositionInstruction)instruction;
+                        Constraint c2 = new()
+                        {
+                            ConstraintName = rpi.InstructionString,
+                            ConstantX = rpi.RelativePosition.X,
+                            ConstantY = rpi.RelativePosition.Y,
+                            Coefficients = [new() { VariableName = rpi.LocationName, CoefficientValue = 1 }, new() { VariableName = rpi.RelativePositionedLocationName, CoefficientValue = -1 }]
+                        };
+                        constraints.Add(c2);
                         break;
                     case InstructionTypes.IsBetween:
+                        var ibi = (InBetweenInstruction)instruction;
+                        Constraint c3 = new()
+                        {
+                            ConstraintName = ibi.InstructionString,
+                            ConstantX = 0,
+                            ConstantY = 0,
+                            Coefficients = [new() { VariableName = ibi.LocationName, CoefficientValue = 2 }, new() { VariableName = ibi.LocationBetweenNameA, CoefficientValue = -1 }, new() { VariableName = ibi.LocationBetweenNameC, CoefficientValue = -1 }]
+                        };
+                        constraints.Add(c3);
                         break;
                 }
             }
