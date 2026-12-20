@@ -17,12 +17,12 @@ namespace ToolsFramework.LinearyAlgebra
             return coordinate;
         }
 
-        public void ProcessMatrix()
+        public void ProcessMatrix(bool doPrintToConsole = false)
         {
             Stage = ProcessStage.Stage1_ValidatingMatrix;
             ProcessStage1_ValidatingMatrix();
             Stage = ProcessStage.Stage2_ForwardElimination;
-            ProcessStage2_ForwardElimination();
+            ProcessStage2_ForwardElimination(doPrintToConsole);
         }
 
         private void ProcessStage1_ValidatingMatrix()
@@ -43,9 +43,59 @@ namespace ToolsFramework.LinearyAlgebra
             }
         }
 
-        private void ProcessStage2_ForwardElimination()
+        private void ProcessStage2_ForwardElimination(bool doPrintToConsole = false)
         {
+            var variables = matrix.GetVariables();
 
+            // Loop over all variables, one by one do forwared elimination by providing 0's in every place under diagonal downgoing line
+            for (int v = 0; v < variables.Length; v++)
+            {
+                ProcessStage2_ForwardElimination_SwapIfNeeded(variables, v);
+
+                // At this point, correct row is swapped up. Now we need to eliminate all numbers below, and make them as 0's
+
+            }
+        }
+
+        private void ProcessStage2_ForwardElimination_SwapIfNeeded(string[] variables, int currentVariableNumber)
+        {
+            var column = matrix.GetColumn(variables[currentVariableNumber]);
+
+            //Attempt to find a 1 in the column, begining from the current row (=column number also, because diagonal line down)
+            var rowWith1 = -1;
+            for (int r = currentVariableNumber; currentVariableNumber < column.Length; r++)
+            {
+                if (column[r] == 1)
+                {
+                    rowWith1 = r;
+                    break;
+                }
+            }
+            if (rowWith1 != -1 && rowWith1 != currentVariableNumber)
+            {
+                // there is a row with 1, but it is not the desired one, so swap it up
+                matrix.SwapRows(currentVariableNumber, rowWith1);
+            }
+            else if (rowWith1 != -1 && rowWith1 == currentVariableNumber)
+            {
+                //great, no swap is needed
+            }
+            else if (rowWith1 == -1)
+            {
+                var rowWithNumber = -1;
+                for (int r = currentVariableNumber; currentVariableNumber < column.Length; r++)
+                {
+                    if (column[r] != 0)
+                    {
+                        rowWithNumber = r;
+                        break;
+                    }
+                }
+                if (rowWithNumber == -1)
+                    throw new Exception($"Error, found a column with no facts (number) to use. All are 0 below the diagonal. Variable:{variables[currentVariableNumber]} ({currentVariableNumber})");
+
+                matrix.SwapRows(currentVariableNumber, rowWithNumber);
+            }
         }
 
         private static int FindSingleOneIndex(float[] numbers)

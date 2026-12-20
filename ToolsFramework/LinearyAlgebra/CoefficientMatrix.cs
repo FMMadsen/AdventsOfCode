@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using ToolsFramework.Geometry;
 
@@ -34,6 +35,11 @@ namespace ToolsFramework.LinearyAlgebra
                 column[r] = A[r][columnNumber];
             }
             return column;
+        }
+
+        public void SwapRows(int r1, int r2)
+        {
+            throw new System.NotImplementedException();
         }
 
         public CoefficientMatrix(string[] variables, List<Constraint> constraintList)

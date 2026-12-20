@@ -1,4 +1,6 @@
-﻿using ToolsFramework.LinearyAlgebra;
+﻿using System;
+using System.Linq;
+using ToolsFramework.LinearyAlgebra;
 
 namespace ToolsFrameworkUnitTests.LinearyAlgebra
 {
@@ -31,14 +33,19 @@ namespace ToolsFrameworkUnitTests.LinearyAlgebra
         {
             //arrange
             var testData = TestDataFactory.CreateCoefficientMatrixTestData();
-            var matrix = new CoefficientMatrix(testData.Variables, testData.ConstraintList);
+
+            // one fact less than the number of variables, leaving the system underdetermined
+            var tooFewConstraints = testData.ConstraintList.Take(testData.Variables.Length - 1).ToList();
+
+            var matrix = new CoefficientMatrix(testData.Variables, tooFewConstraints);
             var solver = new GaussElimination(matrix);
 
-            //act & 
+            //act & assert
+            Assert.That(() => solver.ProcessMatrix(),
+                Throws.TypeOf<Exception>()
+                      .With.Message.EqualTo("Fewer constraints/facts than variables. Unable to solve"));
 
-
-
-            //assert
+            Assert.That(solver.Stage, Is.EqualTo(ProcessStage.Stage1_ValidatingMatrix));
         }
 
         [Test]
@@ -47,28 +54,32 @@ namespace ToolsFrameworkUnitTests.LinearyAlgebra
             //arrange
             var testData = TestDataFactory.CreateCoefficientMatrixTestData();
             var matrix = new CoefficientMatrix(testData.Variables, testData.ConstraintList);
+
+            // GetMatrix() hands out the inner array itself, so a row can be replaced with a shorter one
+            matrix.GetMatrix()[0] = new float[testData.Variables.Length - 1];
+
             var solver = new GaussElimination(matrix);
 
-            //act & 
+            //act & assert
+            Assert.That(() => solver.ProcessMatrix(),
+                Throws.TypeOf<Exception>()
+                      .With.Message.EqualTo("Some rows do not match expected length of variables. Unable to process."));
 
-
-
-            //assert
+            Assert.That(solver.Stage, Is.EqualTo(ProcessStage.Stage1_ValidatingMatrix));
         }
 
         [Test]
         public void ProcessMatrix_InnerMatrixIsNull_Throws()
         {
             //arrange
-            var testData = TestDataFactory.CreateCoefficientMatrixTestData();
-            var matrix = new CoefficientMatrix(testData.Variables, testData.ConstraintList);
-            var solver = new GaussElimination(matrix);
+            var solver = new GaussElimination(null!);
 
-            //act & 
+            //act & assert
+            Assert.That(() => solver.ProcessMatrix(),
+                Throws.TypeOf<Exception>()
+                      .With.Message.EqualTo("Missing matrix"));
 
-
-
-            //assert
+            Assert.That(solver.Stage, Is.EqualTo(ProcessStage.Stage1_ValidatingMatrix));
         }
     }
 }
