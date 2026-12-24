@@ -3,6 +3,6 @@
     public class Coefficient
     {
         public required string VariableName { get; init; }
-        public required float CoefficientValue { get; init; }
+        public required double CoefficientValue { get; init; }
     }
 }

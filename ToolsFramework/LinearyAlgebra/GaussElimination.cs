@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using ToolsFramework.Geometry;
 
 namespace ToolsFramework.LinearyAlgebra
@@ -7,9 +8,9 @@ namespace ToolsFramework.LinearyAlgebra
     {
         public ProcessStage Stage { get; private set; } = ProcessStage.Stage0_NotStarted;
 
-        private CoefficientMatrix matrix = coefficientMatrix;
+        private readonly CoefficientMatrix matrix = coefficientMatrix;
 
-        public Coordinate GetConstantXY(string variable)
+        public CoordinateDouble GetConstantXY(string variable)
         {
             var column = matrix.GetColumn(variable);
             var rowWithPivot = FindSingleOneIndex(column);
@@ -17,131 +18,231 @@ namespace ToolsFramework.LinearyAlgebra
             return coordinate;
         }
 
+        public Dictionary<string, CoordinateDouble> GetCoordinates()
+        {
+            var variables = matrix.GetVariables();
+            var innerMatrix = matrix.GetMatrix();
+
+            Dictionary<string, CoordinateDouble> coordinates = [];
+
+            for (var rowNumber = 0; rowNumber < innerMatrix.Length; rowNumber++)
+            {
+                var row = innerMatrix[rowNumber];
+                var pivotColumn = -1;
+                var numbersFound = 0;
+                for (var c = 0; c < variables.Length; c++)
+                {
+                    if (row[c] != 0)
+                    {
+                        numbersFound++;
+                        pivotColumn = c;
+                    }
+                }
+                if (numbersFound == 1)
+                {
+                    coordinates.Add(variables[pivotColumn], matrix.GetCoordinate(rowNumber));
+                }
+            }
+
+            return coordinates;
+        }
+
         public void ProcessMatrix(bool doPrintToConsole = false)
         {
             Stage = ProcessStage.Stage1_ValidatingMatrix;
-            ProcessStage1_ValidatingMatrix();
+            var determined = ProcessStage1_ValidateMatrix();
             Stage = ProcessStage.Stage2_ForwardElimination;
-            ProcessStage2_ForwardElimination(doPrintToConsole);
-            Stage = ProcessStage.Stage3_ConsistencyCheck;
-            ProcessStage3_ConsistencyCheck();
+            ProcessStage2_ForwardEliminationRowBased(doPrintToConsole);
             Stage = ProcessStage.Stage4_BackSubstitution;
-            ProcessStage4_BackSubstitution(doPrintToConsole);
+            ProcessStage4_GaussJordanElimination(doPrintToConsole);
         }
 
-        private void ProcessStage1_ValidatingMatrix()
+        private Determined ProcessStage1_ValidateMatrix()
         {
-            if (matrix == null)
-                throw new Exception("Missing matrix");
+            ArgumentNullException.ThrowIfNull(matrix, nameof(matrix));
 
             var innerMatrix = matrix.GetMatrix();
             var variables = matrix.GetVariables();
-
-            if (variables.Length > innerMatrix.Length)
-                throw new Exception("Fewer constraints/facts than variables. Unable to solve");
 
             foreach (var row in innerMatrix)
             {
                 if (row.Length != variables.Length)
                     throw new Exception("Some rows do not match expected length of variables. Unable to process.");
             }
+
+            if (innerMatrix.Length < variables.Length)
+                return Determined.Underdetermined;
+
+            else if (innerMatrix.Length > variables.Length)
+                return Determined.Overdetermined;
+
+            return Determined.Welldetermined;
         }
 
-        private void ProcessStage2_ForwardElimination(bool doPrintToConsole = false)
+        private void ProcessStage2_ForwardEliminationRowBased(bool doPrintToConsole = false)
         {
-            matrix.PrintToConsole();
+            if (doPrintToConsole)
+            {
+                Console.WriteLine("STARTING FORWARD ELIMINATION (find Pivots based on rows)");
+                matrix.PrintToConsole();
+            }
 
+            var inner_matrix = matrix.GetMatrix();
             var variables = matrix.GetVariables();
 
-            // Loop over all variables, one by one do forwared elimination by providing 0's in every place under diagonal downgoing line
-            for (int v = 0; v < variables.Length; v++)
+            // Loop through all rows, onw by one, to ensure a pivot is found in every row, if possible, with 0's under every pivot number
+            for (var rowNumber = 0; rowNumber < inner_matrix.Length; rowNumber++)
             {
-                ProcessStage2_ForwardElimination_SwapIfNeeded(variables, v);
-                Console.WriteLine();
-                matrix.PrintToConsole();
-                
+                var pivotColumn = ProcessStage2_ForwardElimination_ForSpecificRow_SwapIfNeeded(inner_matrix, variables, rowNumber, doPrintToConsole);
+
+                if (doPrintToConsole)
+                    matrix.PrintToConsole();
+
+                if (pivotColumn == -1) //No pivot found for given row
+                    continue;
+
                 // At this point, correct row is swapped up. Now we need to eliminate all numbers below, and make them as 0's
-                ProcessStage2_ForwardElimination_EliminateKoefficients(variables, v);
-                Console.WriteLine();
-                matrix.PrintToConsole();
+                ProcessStage2_ForwardElimination_ForSpecificRow_EliminateKoefficientsBelow(inner_matrix, rowNumber, pivotColumn, doPrintToConsole);
+
+                if (doPrintToConsole)
+                    matrix.PrintToConsole();
             }
         }
 
-        private void ProcessStage2_ForwardElimination_SwapIfNeeded(string[] variables, int currentVariableNumber)
+        private int ProcessStage2_ForwardElimination_ForSpecificRow_SwapIfNeeded(double[][] inner_matrix, string[] variables, int currentRowNumber, bool doPrintToConsole = false)
         {
-            var column = matrix.GetColumn(variables[currentVariableNumber]);
+            //Attempt to find a number in each column that can be Pivot, preferabley a 1, and earluer column prefered.
+            var pivotColumn = -1;
 
-            //Attempt to find a 1 in the column, begining from the current row (=column number also, because diagonal line down)
-            var rowWith1 = -1;
-            for (int r = currentVariableNumber; r < column.Length; r++)
+            for (var columnNumber = 0; columnNumber < variables.Length; columnNumber++)
             {
-                if (column[r] == 1)
+                var pivotNumberRow = -1;
+                for (var rowNumber = currentRowNumber; rowNumber < inner_matrix.Length; rowNumber++)
                 {
-                    rowWith1 = r;
-                    break;
-                }
-            }
-            if (rowWith1 != -1 && rowWith1 != currentVariableNumber)
-            {
-                // there is a row with 1, but it is not the desired one, so swap it up
-                matrix.SwapRows(currentVariableNumber, rowWith1);
-                Console.WriteLine($"Swap R{currentVariableNumber} with R{rowWith1}");
-            }
-            else if (rowWith1 != -1 && rowWith1 == currentVariableNumber)
-            {
-                //great, no swap is needed
-            }
-            else if (rowWith1 == -1)
-            {
-                var rowWithNumber = -1;
-                for (int r = currentVariableNumber; r < column.Length; r++)
-                {
-                    if (column[r] != 0)
+                    var coefficient = inner_matrix[rowNumber][columnNumber];
+                    if (coefficient != 0 && pivotNumberRow == -1)
+                        pivotNumberRow = rowNumber;
+                    if (coefficient == 1)
                     {
-                        rowWithNumber = r;
+                        pivotNumberRow = rowNumber;
                         break;
                     }
                 }
-                if (rowWithNumber == -1)
-                    throw new Exception($"Error, found a column with no facts (number) to use. All are 0 below the diagonal. Variable:{variables[currentVariableNumber]} ({currentVariableNumber})");
-
-                Console.WriteLine($"Swap R{currentVariableNumber} with R{rowWithNumber}");
-                matrix.SwapRows(currentVariableNumber, rowWithNumber);
+                if (pivotNumberRow != -1)
+                {
+                    // Number found in the column that can be pivot for the current row - either use it where it is, or swap it up
+                    if (pivotNumberRow > currentRowNumber)
+                    {
+                        // there is a row with 1, but it is not at the desired row, so swap it up
+                        matrix.SwapRows(currentRowNumber, pivotNumberRow, doPrintToConsole);
+                    }
+                    pivotColumn = columnNumber;
+                    break;
+                }
             }
+
+            return pivotColumn;
         }
 
-        private void ProcessStage2_ForwardElimination_EliminateKoefficients(string[] variables, int currentVariableNumber)
+        private void ProcessStage2_ForwardElimination_ForSpecificRow_EliminateKoefficientsBelow(double[][] inner_matrix, int pivotRow, int pivotColumn, bool doPrintToConsole = false)
         {
-            var column = matrix.GetColumn(variables[currentVariableNumber]);
+            var pivotValue = inner_matrix[pivotRow][pivotColumn];
 
-            var currentColumnRowValue = column[currentVariableNumber];
-
-            //Leep through all rows below the current one, and modify all rows with values, so that coefficient becomes 0 "Eliminate!"
-            for (int r = currentVariableNumber + 1; r < column.Length; r++)
+            for (var rowNumber = pivotRow + 1; rowNumber < inner_matrix.Length; rowNumber++)
             {
-                var rowValue = column[r];
+                var coefficientValue = inner_matrix[rowNumber][pivotColumn];
 
-                if (rowValue == 0)
+                if (coefficientValue == 0)
                     continue;
 
-                //Value is not null here - modify row to create 0 in this column
-                float eliminiationFactor = rowValue / currentColumnRowValue;
-                Console.WriteLine($"Subtract R{currentVariableNumber} {eliminiationFactor} times from R{r}");
-                matrix.SubtractRowFromRow(currentVariableNumber, eliminiationFactor, r);
+                //Value is not 0 here - modify row to create 0 in this column
+                double eliminiationFactor = coefficientValue / pivotValue;
+
+                matrix.SubtractRowFromRow(pivotRow, eliminiationFactor, rowNumber, doPrintToConsole);
             }
         }
 
-        private void ProcessStage3_ConsistencyCheck()
+        private void ProcessStage4_GaussJordanElimination(bool doPrintToConsole = false)
         {
+            // Make 0's above all pivot cells and make the pivot a 1
+            if (doPrintToConsole)
+                Console.WriteLine("STARTING BACK SUBSTITUTION/GAUSS JORDAN ELIMINATION");
+
+            var innerMatrix = matrix.GetMatrix();
+
+            //For each row that has only 1 number - use that for eliminate any above that.
+            for (var pivotRowNumber = innerMatrix.Length - 1; pivotRowNumber >= 0; pivotRowNumber--)
+            {
+                var pivotRow = innerMatrix[pivotRowNumber];
+
+                int countNumbersInRow = 0;
+                double pivotNumber = 0;
+                var pivotColumnNumber = 0;
+                for (var columnNumber = 0; columnNumber < pivotRow.Length; columnNumber++)
+                {
+                    var number = pivotRow[columnNumber];
+                    if (number != 0)
+                    {
+                        pivotNumber = number;
+                        pivotColumnNumber = columnNumber;
+                        countNumbersInRow++;
+                    }
+                }
+                if (countNumbersInRow == 1)
+                {
+                    // Row is only interesting if it has exactly one number
+
+                    // If this is not 1 already, then multiply to fix it to 1
+                    if (pivotNumber != 1)
+                    {
+                        matrix.MultiplyRowByScalar(pivotRowNumber, pivotNumber, doPrintToConsole);
+                        if (doPrintToConsole)
+                            matrix.PrintToConsole();
+                    }
+
+                    if (pivotRowNumber == 0)
+                        return;
+
+                    // Now ensure that all above numbers are turned into 0, by using subtraction
+                    for (var rowNumber = pivotRowNumber - 1; rowNumber >= 0; rowNumber--)
+                    {
+                        var columnRowValue = innerMatrix[rowNumber][pivotColumnNumber];
+                        if (columnRowValue != 0)
+                        {
+                            // because pivot row is per definition now 1, then this is the exact multiply factor needed to eliminate the coefficient
+                            var multiplyFactor = columnRowValue;
+                            matrix.SubtractRowFromRow(pivotRowNumber, multiplyFactor, rowNumber, doPrintToConsole);
+
+                            if (doPrintToConsole)
+                                matrix.PrintToConsole();
+                        }
+                    }
+
+                }
+
+            }
 
         }
 
-        private void ProcessStage4_BackSubstitution(bool doPrintToConsole = false)
-        {
 
-        }
 
-        private static int FindSingleOneIndex(float[] numbers)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        private static int FindSingleOneIndex(double[] numbers)
         {
             int foundIndex = -1;
 
@@ -176,6 +277,12 @@ namespace ToolsFramework.LinearyAlgebra
         Stage3_ConsistencyCheck,
         Stage4_BackSubstitution,
         Stage5_Verification,
+    }
 
+    public enum Determined
+    {
+        Underdetermined,
+        Welldetermined,
+        Overdetermined,
     }
 }

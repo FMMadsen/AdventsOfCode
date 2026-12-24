@@ -1,4 +1,5 @@
 using AdventOfCode2026Solutions.Day07.Instructions;
+using ToolsFramework.Geometry;
 using ToolsFramework.LinearyAlgebra;
 
 namespace AdventOfCode2026Solutions.Day07
@@ -16,77 +17,100 @@ namespace AdventOfCode2026Solutions.Day07
         {
             var instructionList = InitializeInstructions(datasetLines);
             var locations = InitializeLocationList(instructionList);
-            var locWithCoord = locations.Where(HasCoordinate).ToList();
 
+            PrintStatus(instructionList, locations);
+
+            Console.WriteLine("Resolving locations...");
+
+            var locWithCoord = locations.Where(HasCoordinate).ToList();
             foreach (var l in locWithCoord)
             {
                 l.TryResolveVectorPositions();
                 l.TryResolveInlinePositions();
             }
 
+            PrintStatus(instructionList, locations);
+
             var shovel = GetShovel(locations);
             if (shovel == null) return "Shovel not found";
-            PrintStatus(locations);
             return shovel.HasCoordinate ? shovel.CoordinateAsString : "Shovel has no coordinate";
         }
 
         // #######################  PART 2  #######################
 
-
-
         public string SolvePart2(string[] datasetLines)
         {
             var instructionList = InitializeInstructions(datasetLines);
-            //PrintInstructionListOrderByTypeAndInst(instructionList);
-            Console.WriteLine($"Status: {instructionList.Count} instructions");
+            //PrintInstructionList(instructionList);
+
+            PrintStatus(instructionList, []);
+
             Console.WriteLine("Cleaning input data...");
             CleanInstructionList(instructionList, doLogActions: false);
-            Console.WriteLine($"Status: {instructionList.Count} instructions");
-            //PrintInstructionListOrderByLocationName(instructionList);
-            Console.WriteLine("Renaming all locations...");
+            PrintStatus(instructionList, []);
+            //PrintInstructionList(instructionList);
+
+            //Console.WriteLine("Renaming all locations...");
             //RenameAllLocations(instructionList, doLogActions: false);
+            //PrintStatus(instructionList, []);
+            //PrintInstructionList(instructionList);
+
             Console.WriteLine("Initialize locations...");
             var locations = InitializeLocationList(instructionList);
-            //PrintStatus(locations);
-            //PrintLocationList(locations);
+            PrintStatus(instructionList, locations);
 
-            //Console.WriteLine("Resolving Vector & Inline for each location with Coordinate...");
-            //var locWithCoord = locations.Where(HasCoordinate).ToList();
-            //foreach (var l in locWithCoord)
-            //{
-            //    l.TryResolveVectorPositions();
-            //    l.TryResolveInlinePositions();
-            //}
-            //PrintStatus(locations);
-            //PrintLocationList(locations);
+            var coordinates = ResolveUsingGaussEliminationProcess(instructionList, locations, doPrintToConsole: false);
+            
+            PrintStatus(instructionList, locations);
 
-            ResolveUsingMatrix(instructionList, locations);
+            Console.WriteLine($"Known number of coordinates: {coordinates.Count}");
+            foreach (var item in coordinates)
+            {
+                Console.WriteLine($"    {item.Key,7}: {item.Value.X,10:N0},{item.Value.Y,10:N0}");
+            }
 
-            var shovel = GetShovel(locations);
-            if (shovel == null) return "Shovel not found";
-            else Console.WriteLine($"Shovel found: {shovel}");
+            if (coordinates.TryGetValue("X", out CoordinateDouble? X))
+                Console.WriteLine($"X found: {X}");
+            else
+                Console.WriteLine($"X not found");
 
-            var X = GetX(locations);
-            if (X == null) return "X not found";
-            else Console.WriteLine($"X found:      {X}");
+            if (coordinates.TryGetValue("SHOVEL", out CoordinateDouble? SHOVEL))
+                Console.WriteLine($"SHOVEL found: {SHOVEL}");
+            else
+                Console.WriteLine($"SHOVEL not found");
 
-            //var countLocWithoutCoordinate = locations.Count(NotHaveCoordinate);
-            //var countLocWithoutCoordinateAndVector = locations.Where(NotHaveCoordinate).Where(HaveVectorPositions).Count();
-            //var countLocWithoutCoordinateAndInline = locations.Where(NotHaveCoordinate).Where(HasInlinePositions).Count();
-            //Console.WriteLine($"Locations without coordinate: {countLocWithoutCoordinate}. With Vector: {countLocWithoutCoordinateAndVector}. With Inline: {countLocWithoutCoordinateAndInline}");
+            if (coordinates.TryGetValue("SHO", out CoordinateDouble? SHO))
+                Console.WriteLine($"SHO found: {SHO}");
+            else
+                Console.WriteLine($"SHO not found");
 
-            return X.HasCoordinate ? X.CoordinateAsString : "X has no coordinate :-(";
+            if (coordinates.TryGetValue("oXo", out CoordinateDouble? oXo))
+                Console.WriteLine($"oXo found: {oXo}");
+            else
+                Console.WriteLine($"oXo not found");
+
+            return "Not solved";
         }
 
-        // #######################  ADVANCED MATRIX CALCULATIONS - RESOLVE THE REMAINING  #######################
+        // #######################  HELPERS  #######################
 
-        private static void ResolveUsingMatrix(List<Instruction> instructionList, List<Location> locationList)
+        private static Dictionary<string, CoordinateDouble> ResolveUsingGaussEliminationProcess(List<Instruction> instructionList, List<Location> locationList, bool doPrintToConsole = false)
         {
-            var variables = locationList.Select(l => l.Name).ToArray();
+            var variables = locationList.Select(l => l.Name).Order().ToArray();
 
+            var constraints = CreateConstraintsList(instructionList);
+            var matrix = new CoefficientMatrix(variables, constraints);
+            var solver = new GaussElimination(matrix);
+            solver.ProcessMatrix(doPrintToConsole);
+            
+            return solver.GetCoordinates();
+        }
+
+        private static List<Constraint> CreateConstraintsList(List<Instruction> instructionList)
+        {
             List<Constraint> constraints = [];
 
-            foreach(var instruction in instructionList)
+            foreach (var instruction in instructionList)
             {
                 switch (instruction.InstructionType)
                 {
@@ -125,18 +149,8 @@ namespace AdventOfCode2026Solutions.Day07
                         break;
                 }
             }
-
-            var matrix = new CoefficientMatrix(variables, constraints);
-
-            var solver = new GaussElimination(matrix);
-            solver.ProcessMatrix();
+            return constraints;
         }
-
-
-
-
-        // #######################  HELPERS  #######################
-
 
         private static List<Location> InitializeLocationList(List<Instruction> instructionList)
         {
@@ -169,8 +183,11 @@ namespace AdventOfCode2026Solutions.Day07
 
         private static List<Instruction> InitializeInstructions(string[] instructionStrings)
         {
-            return instructionStrings.Select(Instruction.Create).ToList();
+            return instructionStrings.Where(IsNotEmptyLine).Where(IsNotCommentedLine).Select(Instruction.Create).ToList();
         }
+
+        private static bool IsNotEmptyLine(string s) => s != string.Empty;
+        private static bool IsNotCommentedLine(string s) => !s.StartsWith("//");
 
         private static void CleanInstructionList(List<Instruction> instructionList, bool doLogActions)
         {
@@ -383,6 +400,12 @@ namespace AdventOfCode2026Solutions.Day07
             instructionList.ForEach(i => i.TryReplaceName(oldName, newName));
         }
 
+        private static void PrintInstructionList(List<Instruction> instructionList)
+        {
+            Console.WriteLine($"INSTRUCTION LIST: ({instructionList.Count})");
+            instructionList.ForEach(i => Console.WriteLine(i));
+        }
+
         private static void PrintInstructionListByType(List<Instruction> instructionList)
         {
             Console.WriteLine($"INSTRUCTION LIST: ({instructionList.Count})");
@@ -415,16 +438,15 @@ namespace AdventOfCode2026Solutions.Day07
             Console.WriteLine();
         }
 
-        private static void PrintStatus(List<Location> locations)
+        private static void PrintStatus(List<Instruction> instructions, List<Location> locations)
         {
             var numberOfResolvedLocations = locations.Count(l => l.HasCoordinate);
             var numberOfUnresolvedLocations = locations.Count(l => !l.HasCoordinate);
-            Console.WriteLine($"Status: {locations.Count} Locations - {numberOfResolvedLocations} with coordinate - {numberOfUnresolvedLocations} without coordinate");
+            Console.WriteLine($"Counters: Instructions:{instructions.Count} Locations:{locations.Count} - With coordinate:{numberOfResolvedLocations} Without coordinate:{numberOfUnresolvedLocations}");
         }
 
         private static Location? GetShovel(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("sho", StringComparison.OrdinalIgnoreCase));
         private static Location? GetX(List<Location> locations) => locations.FirstOrDefault(l => l.Name.Contains("x", StringComparison.OrdinalIgnoreCase));
-
 
         private static bool HasCoordinate(Location l) => l.HasCoordinate;
         private static bool NotHaveCoordinate(Location l) => !l.HasCoordinate;

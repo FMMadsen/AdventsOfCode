@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using ToolsFramework.Geometry;
 
@@ -13,72 +14,15 @@ namespace ToolsFramework.LinearyAlgebra
     /// </summary>
     public class CoefficientMatrix
     {
-        private int numberOfColumns;
-        private string[] variables;
-        private Dictionary<string, int> variableDictionary;
+        private readonly int numberOfColumns;
+        private readonly string[] variables;
+        private readonly Dictionary<string, int> variableDictionary;
 
-        private int numberOfRows;
-        private float[] xColumn;
-        private float[] yColumn;
-        private float[][] A;
-
-        public float[][] GetMatrix() => this.A;
-        public Coordinate GetCoordinate(int row) => Coordinate.Create((int)this.xColumn[row], (int)this.yColumn[row]);
-        public string[] GetVariables() => this.variables;
-        public float[] GetColumn(string variableName)
-        {
-            var columnNumber = variableDictionary[variableName];
-            float[] column = new float[numberOfRows];
-
-            for (int r = 0; r < numberOfRows; r++)
-            {
-                column[r] = A[r][columnNumber];
-            }
-            return column;
-        }
-
-        public void SwapRows(int r1, int r2)
-        {
-            var row1 = A[r1];
-            var row1X = xColumn[r1];
-            var row1Y = yColumn[r1];
-
-            var row2 = A[r2];
-            var row2X = xColumn[r2];
-            var row2Y = yColumn[r2];
-
-            A[r1] = row2;
-            xColumn[r1] = row2X;
-            yColumn[r1] = row2Y;
-
-            A[r2] = row1;
-            xColumn[r2] = row1X;
-            yColumn[r2] = row1Y;
-        }
-
-        public void AddRowToRow(int thisRowNum, float times, int toThisRowNum)
-        {
-            var thisRow = A[thisRowNum];
-            var toThisRow = A[toThisRowNum];
-
-            for (int c = 0; c < numberOfColumns; c++)
-                toThisRow[c] += (thisRow[c] * times);
-
-            xColumn[toThisRowNum] += (xColumn[thisRowNum] * times);
-            yColumn[toThisRowNum] += (yColumn[thisRowNum] * times);
-        }
-
-        public void SubtractRowFromRow(int thisRowNum, float times, int fromThisRowNum)
-        {
-            var thisRow = A[thisRowNum];
-            var toThisRow = A[fromThisRowNum];
-
-            for (int c = 0; c < numberOfColumns; c++)
-                toThisRow[c] -= (thisRow[c] * times);
-
-            xColumn[fromThisRowNum] -= (xColumn[thisRowNum] * times);
-            yColumn[fromThisRowNum] -= (yColumn[thisRowNum] * times);
-        }
+        private readonly int numberOfRows;
+        private readonly string[] rowIDs;
+        private readonly double[][] A;
+        private readonly double[] xColumn;
+        private readonly double[] yColumn;
 
         public CoefficientMatrix(string[] variables, List<Constraint> constraintList)
         {
@@ -90,22 +34,109 @@ namespace ToolsFramework.LinearyAlgebra
             // Prepare rows
             var constraints = constraintList.ToArray();
             this.numberOfRows = constraints.Length;
-            this.xColumn = new float[numberOfRows];
-            this.yColumn = new float[numberOfRows];
-            this.A = new float[numberOfRows][];
+            this.rowIDs = new string[numberOfRows];
+            this.A = new double[numberOfRows][];
+            this.xColumn = new double[numberOfRows];
+            this.yColumn = new double[numberOfRows];
+
+            for (int r = 0; r < numberOfRows; r++)
+                AddConstraint(constraints[r], r);
+        }
+
+        public double[][] GetMatrix() => this.A;
+        public int GetNumberOfRows() => this.A.Length;
+        public CoordinateDouble GetCoordinate(int row) => CoordinateDouble.Create(this.xColumn[row], this.yColumn[row]);
+        public string[] GetVariables() => this.variables;
+        public double[] GetColumn(string variableName)
+        {
+            var columnNumber = variableDictionary[variableName];
+            double[] column = new double[numberOfRows];
 
             for (int r = 0; r < numberOfRows; r++)
             {
-                var constraint = constraints[r];
-                AddConstraint(constraint, r);
+                column[r] = A[r][columnNumber];
             }
+            return column;
+        }
+
+        public void SwapRows(int r1, int r2, bool doPrintToConsole = false)
+        {
+            if (doPrintToConsole)
+                Console.WriteLine($"Swap {rowIDs[r1]} with {rowIDs[r2]}");
+
+            var row1 = A[r1];
+            var row1X = xColumn[r1];
+            var row1Y = yColumn[r1];
+            var row1Id = rowIDs[r1];
+
+            var row2 = A[r2];
+            var row2X = xColumn[r2];
+            var row2Y = yColumn[r2];
+            var row2Id = rowIDs[r2];
+
+            A[r1] = row2;
+            xColumn[r1] = row2X;
+            yColumn[r1] = row2Y;
+            rowIDs[r1] = row2Id;
+
+            A[r2] = row1;
+            xColumn[r2] = row1X;
+            yColumn[r2] = row1Y;
+            rowIDs[r2] = row1Id;
+        }
+
+        public void MultiplyRowByScalar(int thisRowNum, double scalar, bool doPrintToConsole = false)
+        {
+            if (doPrintToConsole)
+                Console.WriteLine($"Multiply {rowIDs[thisRowNum]} by {scalar} times");
+
+            if (scalar == 0) throw new ArgumentException("Scalar must bo nonzero", nameof(scalar));
+
+            var thisRow = A[thisRowNum];
+
+            for (int c = 0; c < numberOfColumns; c++)
+                thisRow[c] *= scalar;
+
+            xColumn[thisRowNum] *= scalar;
+            yColumn[thisRowNum] *= scalar;
+        }
+
+        public void AddRowToRow(int thisRowNum, double times, int toThisRowNum, bool doPrintToConsole = false)
+        {
+            if (doPrintToConsole)
+                Console.WriteLine($"Add {rowIDs[thisRowNum]} {times} times to {rowIDs[toThisRowNum]}");
+
+            var thisRow = A[thisRowNum];
+            var toThisRow = A[toThisRowNum];
+
+            for (int c = 0; c < numberOfColumns; c++)
+                toThisRow[c] += (thisRow[c] * times);
+
+            xColumn[toThisRowNum] += (xColumn[thisRowNum] * times);
+            yColumn[toThisRowNum] += (yColumn[thisRowNum] * times);
+        }
+
+        public void SubtractRowFromRow(int thisRowNum, double times, int fromThisRowNum, bool doPrintToConsole = false)
+        {
+            if (doPrintToConsole)
+                Console.WriteLine($"Subtract {rowIDs[thisRowNum]} {times} times from {rowIDs[fromThisRowNum]}");
+
+            var thisRow = A[thisRowNum];
+            var toThisRow = A[fromThisRowNum];
+
+            for (int c = 0; c < numberOfColumns; c++)
+                toThisRow[c] -= (thisRow[c] * times);
+
+            xColumn[fromThisRowNum] -= (xColumn[thisRowNum] * times);
+            yColumn[fromThisRowNum] -= (yColumn[thisRowNum] * times);
+
         }
 
         private void AddConstraint(Constraint constraint, int rowNumber)
         {
-            float[] constraintRow = new float[numberOfColumns];
+            double[] constraintRow = new double[numberOfColumns];
 
-            //initialize row to 0's
+            //initialize row to 0's in all columns
             for (var c = 0; c < numberOfColumns; c++)
                 constraintRow[c] = 0;
 
@@ -114,15 +145,26 @@ namespace ToolsFramework.LinearyAlgebra
                 var columnNumber = variableDictionary[c.VariableName];
                 constraintRow[columnNumber] = c.CoefficientValue;
             }
-
+            this.rowIDs[rowNumber] = "R" + rowNumber;
             this.xColumn[rowNumber] = constraint.ConstantX;
             this.yColumn[rowNumber] = constraint.ConstantY;
 
             this.A[rowNumber] = constraintRow;
         }
 
+        private void AddDummyConstraint(int rowNumber)
+        {
+            double[] constraintRow = new double[numberOfColumns];
 
+            for (var c = 0; c < numberOfColumns; c++)
+                constraintRow[c] = 0;
 
+            this.rowIDs[rowNumber] = "DUMMY" + rowNumber;
+            this.xColumn[rowNumber] = 0;
+            this.yColumn[rowNumber] = 0;
+
+            this.A[rowNumber] = constraintRow;
+        }
 
         private const ConsoleColor HeaderColorForPrint = ConsoleColor.Blue;
         private const ConsoleColor ConstantColorForPrint = ConsoleColor.DarkYellow; // closest console colour to orange
@@ -147,6 +189,7 @@ namespace ToolsFramework.LinearyAlgebra
 
             var defaultColor = Console.ForegroundColor;
 
+            Console.WriteLine();
             Console.WriteLine(separator);
 
             WriteCellToConsole(string.Empty, cellWidth, defaultColor);
@@ -159,7 +202,8 @@ namespace ToolsFramework.LinearyAlgebra
 
             for (int r = 0; r < numberOfRows; r++)
             {
-                WriteCellToConsole("R" + r, cellWidth, HeaderColorForPrint);
+                //WriteCellToConsole("R" + r, cellWidth, HeaderColorForPrint);
+                WriteCellToConsole(rowIDs[r], cellWidth, HeaderColorForPrint);
 
                 for (int c = 0; c < numberOfColumns; c++)
                     WriteCellToConsole(FormatValueForPrint(A[r][c]), cellWidth, r == c ? DiagonalColorForPrint : defaultColor);
@@ -170,6 +214,7 @@ namespace ToolsFramework.LinearyAlgebra
                 Console.WriteLine("|");
                 Console.WriteLine(separator);
             }
+            Console.WriteLine();
         }
 
         private static void WriteCellToConsole(string content, int cellWidth, ConsoleColor color)
@@ -192,7 +237,7 @@ namespace ToolsFramework.LinearyAlgebra
             return content.PadLeft(cellWidth);
         }
 
-        private static string FormatValueForPrint(float value)
+        private static string FormatValueForPrint(double value)
         {
             if (value == (long)value)
                 return ((long)value).ToString();

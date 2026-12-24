@@ -6,8 +6,8 @@
 
         public required Coefficient[] Coefficients { get; init; }
 
-        public required float ConstantX { get; init; }
+        public required double ConstantX { get; init; }
 
-        public required float ConstantY { get; init; }
+        public required double ConstantY { get; init; }
     }
 }
