@@ -1,6 +1,8 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
-namespace AdventOfCode2026Solutions.Day07
+namespace ToolsFrameworkUnitTests
 {
     internal static class NameGenerator
     {

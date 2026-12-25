@@ -44,7 +44,6 @@ namespace ToolsFramework.LinearyAlgebra
         }
 
         public double[][] GetMatrix() => this.A;
-        public int GetNumberOfRows() => this.A.Length;
         public CoordinateDouble GetCoordinate(int row) => CoordinateDouble.Create(this.xColumn[row], this.yColumn[row]);
         public string[] GetVariables() => this.variables;
         public double[] GetColumn(string variableName)
@@ -101,21 +100,6 @@ namespace ToolsFramework.LinearyAlgebra
             yColumn[thisRowNum] *= scalar;
         }
 
-        public void AddRowToRow(int thisRowNum, double times, int toThisRowNum, bool doPrintToConsole = false)
-        {
-            if (doPrintToConsole)
-                Console.WriteLine($"Add {rowIDs[thisRowNum]} {times} times to {rowIDs[toThisRowNum]}");
-
-            var thisRow = A[thisRowNum];
-            var toThisRow = A[toThisRowNum];
-
-            for (int c = 0; c < numberOfColumns; c++)
-                toThisRow[c] += (thisRow[c] * times);
-
-            xColumn[toThisRowNum] += (xColumn[thisRowNum] * times);
-            yColumn[toThisRowNum] += (yColumn[thisRowNum] * times);
-        }
-
         public void SubtractRowFromRow(int thisRowNum, double times, int fromThisRowNum, bool doPrintToConsole = false)
         {
             if (doPrintToConsole)
@@ -152,20 +136,6 @@ namespace ToolsFramework.LinearyAlgebra
             this.A[rowNumber] = constraintRow;
         }
 
-        private void AddDummyConstraint(int rowNumber)
-        {
-            double[] constraintRow = new double[numberOfColumns];
-
-            for (var c = 0; c < numberOfColumns; c++)
-                constraintRow[c] = 0;
-
-            this.rowIDs[rowNumber] = "DUMMY" + rowNumber;
-            this.xColumn[rowNumber] = 0;
-            this.yColumn[rowNumber] = 0;
-
-            this.A[rowNumber] = constraintRow;
-        }
-
         private const ConsoleColor HeaderColorForPrint = ConsoleColor.Blue;
         private const ConsoleColor ConstantColorForPrint = ConsoleColor.DarkYellow; // closest console colour to orange
         private const ConsoleColor DiagonalColorForPrint = ConsoleColor.Yellow;
@@ -178,7 +148,7 @@ namespace ToolsFramework.LinearyAlgebra
         /// and the coefficients on the diagonal yellow.
         /// </summary>
         /// <param name="cellWidth">Inner width of each table cell. Defaults to 3 characters.</param>
-        public void PrintToConsole(int cellWidth = 3)
+        public void PrintToConsole(int cellWidth = 5)
         {
             if (cellWidth < 1)
                 cellWidth = 1;
@@ -202,11 +172,10 @@ namespace ToolsFramework.LinearyAlgebra
 
             for (int r = 0; r < numberOfRows; r++)
             {
-                //WriteCellToConsole("R" + r, cellWidth, HeaderColorForPrint);
                 WriteCellToConsole(rowIDs[r], cellWidth, HeaderColorForPrint);
 
                 for (int c = 0; c < numberOfColumns; c++)
-                    WriteCellToConsole(FormatValueForPrint(A[r][c]), cellWidth, r == c ? DiagonalColorForPrint : defaultColor);
+                    WriteCellToConsole(FormatValueForPrint(A[r][c], true), cellWidth, r == c ? DiagonalColorForPrint : defaultColor);
 
                 WriteCellToConsole(FormatValueForPrint(xColumn[r]), cellWidth, ConstantColorForPrint);
                 WriteCellToConsole(FormatValueForPrint(yColumn[r]), cellWidth, ConstantColorForPrint);
@@ -237,8 +206,11 @@ namespace ToolsFramework.LinearyAlgebra
             return content.PadLeft(cellWidth);
         }
 
-        private static string FormatValueForPrint(double value)
+        private static string FormatValueForPrint(double value, bool hideZeros = false)
         {
+            if (value == 0 && hideZeros)
+                return string.Empty;
+
             if (value == (long)value)
                 return ((long)value).ToString();
 

@@ -10,14 +10,6 @@ namespace ToolsFramework.LinearyAlgebra
 
         private readonly CoefficientMatrix matrix = coefficientMatrix;
 
-        public CoordinateDouble GetConstantXY(string variable)
-        {
-            var column = matrix.GetColumn(variable);
-            var rowWithPivot = FindSingleOneIndex(column);
-            var coordinate = matrix.GetCoordinate(rowWithPivot);
-            return coordinate;
-        }
-
         public Dictionary<string, CoordinateDouble> GetCoordinates()
         {
             var variables = matrix.GetVariables();
@@ -114,6 +106,7 @@ namespace ToolsFramework.LinearyAlgebra
             //Attempt to find a number in each column that can be Pivot, preferabley a 1, and earluer column prefered.
             var pivotColumn = -1;
 
+            //Going through columns, because it might be that some columns in a row do not have pivot, so we continue to next, untill finding
             for (var columnNumber = 0; columnNumber < variables.Length; columnNumber++)
             {
                 var pivotNumberRow = -1;
@@ -122,11 +115,11 @@ namespace ToolsFramework.LinearyAlgebra
                     var coefficient = inner_matrix[rowNumber][columnNumber];
                     if (coefficient != 0 && pivotNumberRow == -1)
                         pivotNumberRow = rowNumber;
-                    if (coefficient == 1)
-                    {
-                        pivotNumberRow = rowNumber;
-                        break;
-                    }
+                    //if (coefficient == 1)
+                    //{
+                    //    pivotNumberRow = rowNumber;
+                    //    break;
+                    //}
                 }
                 if (pivotNumberRow != -1)
                 {
@@ -195,7 +188,8 @@ namespace ToolsFramework.LinearyAlgebra
                     // If this is not 1 already, then multiply to fix it to 1
                     if (pivotNumber != 1)
                     {
-                        matrix.MultiplyRowByScalar(pivotRowNumber, pivotNumber, doPrintToConsole);
+                        var scalarMultiplier = 1 / pivotNumber;
+                        matrix.MultiplyRowByScalar(pivotRowNumber, scalarMultiplier, doPrintToConsole);
                         if (doPrintToConsole)
                             matrix.PrintToConsole();
                     }
@@ -222,50 +216,6 @@ namespace ToolsFramework.LinearyAlgebra
 
             }
 
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        private static int FindSingleOneIndex(double[] numbers)
-        {
-            int foundIndex = -1;
-
-            for (int i = 0; i < numbers.Length; i++)
-            {
-                if (numbers[i] == 0)
-                    continue;
-
-                if (foundIndex != -1)
-                    throw new InvalidOperationException(
-                        $"More than one non-zero element found (at indexes {foundIndex} and {i}).");
-
-                if (numbers[i] != 1)
-                    throw new InvalidOperationException(
-                        $"The non-zero element at index {i} must be 1, but was {numbers[i]}.");
-
-                foundIndex = i;
-            }
-
-            if (foundIndex == -1)
-                throw new InvalidOperationException("No non-zero element found.");
-
-            return foundIndex;
         }
     }
 

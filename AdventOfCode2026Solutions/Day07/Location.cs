@@ -88,70 +88,7 @@ namespace AdventOfCode2026Solutions.Day07
         }
 
         private static int _newIdCounter = 0;
-        public static Location Consolidate(Location[] locations)
-        {
-            if (locations.Length <= 1)
-                throw new ArgumentException("locations must have more than 2 elements to be able to consolidate", nameof(locations));
-
-            for (int i = 1; i < locations.Length; i++)
-                if (!locations[i - 1].CoordinateAsString.Equals(locations[i].CoordinateAsString))
-                    throw new ArgumentException($"locations to consolidate must have same coordinate: {locations[0].CoordinateAsString} - {locations[1].CoordinateAsString} - {locations[2].CoordinateAsString}", nameof(locations));
-
-            // Create new Name
-            _newIdCounter++;
-            string newName = _newIdCounter < 10 ? $"NEW-00{_newIdCounter}" : _newIdCounter < 100 ? $"NEW-0{_newIdCounter}" : $"NEW-{_newIdCounter}";
-
-            // Creat new Location object
-            Location newLocation = new()
-            {
-                Name = newName,
-                _coordinate = locations[0]._coordinate
-            };
-
-            //Populate the dependency position lists
-            for (int i = 0; i < locations.Length; i++)
-            {
-                newLocation.InlinePositions.AddRange(locations[i].InlinePositions);
-                newLocation.VectorPositions.AddRange(locations[i].VectorPositions);
-            }
-
-            //Change the reverse references for vector positions to the new object
-            foreach (Location locationReplaced in locations)
-            {
-                foreach (var vp in locationReplaced.VectorPositions)
-                {
-                    var otherLocation = vp.Location;
-
-                    foreach (var ovp in otherLocation.VectorPositions)
-                        if (ovp.Location.Name.Equals(locationReplaced.Name))
-                            ovp.Location = newLocation;
-                }
-
-            }
-
-            //Change the reverse references for inline positions to the new object
-            foreach (Location locationReplaced in locations)
-            {
-                foreach (var ilp in locationReplaced.InlinePositions)
-                {
-                    Location locA = ilp[0]!;
-                    Location locB = ilp[1]!;
-                    Location locC = ilp[2]!;
-
-                    if (locA == locationReplaced)
-                        ilp[0] = newLocation;
-
-                    if (locB == locationReplaced)
-                        ilp[1] = newLocation;
-
-                    if (locC == locationReplaced)
-                        ilp[2] = newLocation;
-                }
-            }
-
-            return newLocation;
-        }
-
+        
         public void TryResolveInlinePositions()
         {
             foreach (var ilp in InlinePositions)

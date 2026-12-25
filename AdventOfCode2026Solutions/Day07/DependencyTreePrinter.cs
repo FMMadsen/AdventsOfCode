@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace AdventOfCode2026Solutions.Day07
 {
     /// <summary>
