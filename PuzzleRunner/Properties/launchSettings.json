@@ -2,7 +2,7 @@
   "profiles": {
     "PuzzleRunner": {
       "commandName": "Project",
-      "commandLineArgs": "--year 2026 --day 7"
+      "commandLineArgs": "--year 2026 --day 8"
     }
   }
 }

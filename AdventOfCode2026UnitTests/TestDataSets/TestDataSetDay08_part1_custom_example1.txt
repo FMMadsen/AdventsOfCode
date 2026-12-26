@@ -1,0 +1,10 @@
+﻿Seed: ABCDEF
+Password start: 6
+Password length: 5
+
+ABCDEF
+ABCDEFA
+ABCDEFACB
+ABCDEFACBEDC
+
+FACBE
