@@ -3,6 +3,8 @@ Password start: 21
 Password length: 5
 
 
+expected result: 12345
+
 9876543210
 98765432109
 9876543210978
